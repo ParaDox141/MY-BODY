@@ -1,0 +1,589 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style></head><body><title>Моё тело</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: одна колонка карточек на светло-голубом фоне, вкладки внизу на телефоне и сверху на компьютере */
+:root{
+  --bg:#edf3fa; --surface:#ffffff; --surface-2:#f5f9fd; --ink:#122640; --muted:#5d7189; --line:#d5e1ee;
+  --accent:#2c6bd3; --accent-soft:#dfeafb; --water:#1798cc; --water-soft:#dcf1fa;
+  --good:#1f8a5b; --good-soft:#dff3e9; --warn:#b7701a; --warn-soft:#fbeedb; --bad:#c2413b;
+  --font-display:"Unbounded","Onest",system-ui,sans-serif; --font-body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1828; --surface:#14233a; --surface-2:#192b45; --ink:#e4edf8; --muted:#93a7c0; --line:#26395a;
+  --accent:#6ea2f5; --accent-soft:#1d3358; --water:#4cc0ea; --water-soft:#123548;
+  --good:#5cc895; --good-soft:#143a2b; --warn:#e8a650; --warn-soft:#3d2c14; --bad:#f07a73; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1828; --surface:#14233a; --surface-2:#192b45; --ink:#e4edf8; --muted:#93a7c0; --line:#26395a;
+  --accent:#6ea2f5; --accent-soft:#1d3358; --water:#4cc0ea; --water-soft:#123548;
+  --good:#5cc895; --good-soft:#143a2b; --warn:#e8a650; --warn-soft:#3d2c14; --bad:#f07a73; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 96px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{font-family:var(--font-display);font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-size:16px;font-weight:500;margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--good)}
+nav.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px;margin-bottom:16px;overflow-x:auto}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:9px 6px;border-radius:10px;cursor:pointer;white-space:nowrap;position:relative}
+nav.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+nav.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;text-align:center;border-radius:9px;background:var(--warn);color:var(--surface);font-size:11px;line-height:18px}
+@media (max-width:620px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0;border-width:1px 0 0;z-index:5;
+    padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  nav.tabs button{font-size:11px;padding:8px 0;letter-spacing:-.01em}
+  nav.tabs .badge{position:absolute;top:0;right:2px;margin:0;min-width:16px;line-height:16px;font-size:10px;padding:0 4px}
+  .lg{display:none}
+}
+@media (min-width:621px){.sm{display:none}
+}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.label{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.big{font-family:var(--font-display);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
+.unit{font-size:13px;color:var(--muted);font-family:var(--font-body)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.hero{background:linear-gradient(135deg,var(--accent-soft),var(--water-soft));border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}
+.hero .goal{font-family:var(--font-display);font-size:19px;font-weight:500;text-wrap:balance}
+.bar{height:10px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .3s}
+.bar.water > i{background:var(--water)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > *{min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type="checkbox"]{width:20px;height:20px;accent-color:var(--good);flex:none}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+button.b{font:inherit;font-weight:600;font-size:14px;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.b.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.b.water{background:var(--water-soft);border-color:transparent;color:var(--water)}
+button.b.ghost{background:none;border-color:transparent;color:var(--muted);padding:6px 8px}
+button.b.danger{color:var(--bad)}
+button.b:active{transform:translateY(1px)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .grow{flex:1;min-width:0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.water{background:var(--water-soft);color:var(--water)}
+.ex{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center}
+@media (max-width:520px){.ex{grid-template-columns:auto 1fr auto}.ex .det{grid-column:2/3}}
+.note{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:12px;font-size:13.5px}
+details summary{cursor:pointer;font-weight:600}
+.waterglass{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ring{width:120px;height:120px;flex:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px}
+.days .d{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.days .col{width:100%;max-width:34px;background:var(--water-soft);border-radius:6px 6px 3px 3px;position:relative;overflow:hidden;flex:1;display:flex;align-items:flex-end}
+.days .col > i{display:block;width:100%;background:var(--water)}
+.timeline .day{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.timeline .day:first-child{border-top:0}
+.chg{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.chg:first-child{border-top:0}
+.chg time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+svg text{fill:var(--muted);font-size:11px;font-family:var(--font-body)}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Моё тело</h1>
+    <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">Сохраняется на этом устройстве</span></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button data-tab="plan" aria-selected="true">План</button>
+    <button data-tab="water">Вода</button>
+    <button data-tab="workout"><span class="lg">Тренировка</span><span class="sm">Зал</span></button>
+    <button data-tab="draft">Черновик<span class="badge" id="draftBadge" hidden>0</span></button>
+    <button data-tab="history">История</button>
+    <button data-tab="changes">Изменения</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const TZ = 'Asia/Almaty';
+const APP_VERSIONS = [
+  {v:'1.0', date:'2026-11-24', items:[
+    'Расчёт калорий, БЖУ, воды и числа тренировок по весу, росту и цели',
+    'Вкладка «Вода»: отметки за день, норма с учётом дня тренировки, неделя на графике',
+    'Вкладка «Тренировка»: запись упражнений, шаблон, повтор прошлой тренировки',
+    'Черновик: всё, что не сделал, переносится в следующую тренировку',
+    'История по дням и график веса',
+    'Журнал изменений: что и когда поменялось'
+  ]}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA', {timeZone: TZ});
+const keyToDate = k => new Date(k + 'T12:00:00Z');
+const dow = k => keyToDate(k).getUTCDay(); // 0=вс
+const addDays = (k, n) => { const d = keyToDate(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
+const fmtDay = k => keyToDate(k).toLocaleDateString('ru-RU', {day:'numeric', month:'long', timeZone:'UTC'});
+const fmtDayW = k => keyToDate(k).toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
+const fmtTime = ts => new Date(ts).toLocaleTimeString('ru-RU', {timeZone: TZ, hour:'2-digit', minute:'2-digit'});
+const fmtTs = ts => new Date(ts).toLocaleDateString('ru-RU', {timeZone: TZ, day:'numeric', month:'short'}) + ', ' + fmtTime(ts);
+const num = n => Math.round(n).toLocaleString('ru-RU');
+const L = ml => (ml/1000).toLocaleString('ru-RU', {maximumFractionDigits:2});
+const DOW_RU = ['вс','пн','вт','ср','чт','пт','сб'];
+const GOALS = {mass:'Набор массы', recomp:'Рельеф (масса без жира)', keep:'Поддержание', cut:'Сушка / похудение'};
+const ACT = {low:'Сидячий день', mid:'Немного хожу', high:'Много на ногах'};
+
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(()=> el.hidden = true, 2200); }
+
+/* ---------- state ---------- */
+function defaultState(){
+  return {
+    v:1, updated:0, created:dayKey(),
+    profile:{sex:'m', age:30, height:178, weight:75, target:72, goal:'mass', act:'low', trainDays:[1,3,5]},
+    water:{},      // dayKey -> [[ts, ml], ...]
+    weights:[],    // {d, kg}
+    workouts:[],   // {id, d, items:[{id,name,detail,done,draftId}], note}
+    drafts:[],     // {id, name, detail, from, status:'open'|'done'|'deleted', ts, doneTs}
+    dismissed:[],  // dayKeys of planned days the user said were not planned
+    changes:[],    // {ts, text}
+    tpl:null
+  };
+}
+let S = defaultState();
+function loadLocal(){ try { const raw = localStorage.getItem('body-app-v1-state'); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch(e){} }
+function saveLocal(){ try { localStorage.setItem('body-app-v1-state', JSON.stringify(S)); } catch(e){} }
+
+/* cloud (artifact db) */
+let ref = null, lastSaved = 0, saveTimer = null, saving = Promise.resolve();
+function commit(){
+  S.updated = Date.now();
+  saveLocal();
+  if (!ref) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const payload = {json: JSON.stringify(S), updated: S.updated};
+    lastSaved = S.updated;
+    saving = saving.then(() => ref.set(payload)).then(() => setSync(true)).catch(() => setSync(false, 'Не сохранилось в облаке, данные остались на устройстве'));
+  }, 600);
+}
+function setSync(ok, text){ $('#syncDot').classList.toggle('ok', !!ok); $('#syncText').textContent = text || (ok ? 'Сохранено в облаке' : 'Сохраняется на этом устройстве'); }
+async function initCloud(){
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    ref = db.collection('data/users/' + id).doc('state');
+    let first = true;
+    const timer = setTimeout(() => setSync(false, 'Облако пока недоступно, сохраняю на устройстве'), 10000);
+    ref.onSnapshot(snap => {
+      if (snap.metadata.fromCache && first) return;
+      clearTimeout(timer);
+      if (snap.exists) {
+        const d = snap.data();
+        if (d.updated !== lastSaved && d.updated > (S.updated || 0) - 1) {
+          try { S = Object.assign(defaultState(), JSON.parse(d.json)); saveLocal(); render(); } catch(e){}
+        }
+      } else if (first && S.updated) {
+        commit(); // перенести локальные данные в облако
+      }
+      first = false;
+      setSync(true);
+    }, () => { clearTimeout(timer); ref = null; setSync(false, 'Облако недоступно, сохраняю на устройстве'); });
+  } catch(e){}
+}
+
+function logChange(text){ S.changes.push({ts: Date.now(), text}); }
+
+/* ---------- calculations ---------- */
+function calc(p){
+  const w = +p.weight, h = +p.height, a = +p.age;
+  const bmr = 10*w + 6.25*h - 5*a + (p.sex === 'f' ? -161 : 5); // Миффлин — Сан Жеор
+  const n = p.trainDays.length;
+  const base = {low:1.2, mid:1.3, high:1.4}[p.act] || 1.2;
+  const factor = base + Math.min(n, 6) * 0.05; // +0.05 за каждую часовую тренировку в неделю
+  const tdee = bmr * factor;
+  const g = {
+    mass:   {k:1.15, prot:2.0, fat:1.0, rate:0.3,  freq:'3–4', why:'Мышцам нужен стимул 2 раза в неделю на каждую группу. 3 тренировки на всё тело это дают, 4 ускорят набор.'},
+    recomp: {k:1.0,  prot:2.2, fat:0.9, rate:0.1,  freq:'4',   why:'Еда около нормы, высокий белок и 4 силовые тренировки, чтобы мышцы росли без лишнего жира.'},
+    keep:   {k:1.0,  prot:1.6, fat:1.0, rate:0,    freq:'3',   why:'Трёх тренировок хватает, чтобы держать форму и силу.'},
+    cut:    {k:0.82, prot:2.2, fat:0.8, rate:-0.5, freq:'3–4 + 2 кардио', why:'Силовые сохраняют мышцы, кардио по 30 минут добавляет расход.'}
+  }[p.goal];
+  const kcal = Math.round(tdee * g.k / 10) * 10;
+  const prot = Math.round(w * g.prot), fat = Math.round(w * g.fat);
+  const carb = Math.max(0, Math.round((kcal - prot*4 - fat*9) / 4));
+  const waterBase = Math.round(w * 35 / 50) * 50;
+  const waterTrain = waterBase + 500;
+  const bmi = w / Math.pow(h/100, 2);
+  const diff = (+p.target || w) - w;
+  let weeks = null;
+  if (g.rate && Math.sign(diff) === Math.sign(g.rate) && Math.abs(diff) >= 0.5) weeks = Math.ceil(Math.abs(diff / g.rate));
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal, prot, fat, carb, waterBase, waterTrain, bmi, weeks, rate:g.rate, freq:g.freq, why:g.why, factor};
+}
+const isTrainDay = k => S.profile.trainDays.includes(dow(k)) || S.workouts.some(w => w.d === k);
+const waterNorm = k => { const c = calc(S.profile); return isTrainDay(k) ? c.waterTrain : c.waterBase; };
+const waterTotal = k => (S.water[k] || []).reduce((s, e) => s + e[1], 0);
+function missedDays(){
+  const today = dayKey(), out = [];
+  for (let i = 1; i <= 14; i++) {
+    const k = addDays(today, -i);
+    if (!S.profile.trainDays.includes(dow(k))) continue;
+    if (S.workouts.some(w => w.d === k)) continue;
+    if (S.dismissed.includes(k)) continue;
+    if (S.created && k < S.created) continue;
+    if (S.drafts.some(d => d.missedDay === k)) continue;
+    out.push(k);
+  }
+  return out;
+}
+
+/* ---------- tabs ---------- */
+let tab = 'plan';
+try { tab = localStorage.getItem('body-app-v1-tab') || 'plan'; } catch(e){}
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  tab = b.dataset.tab; try { localStorage.setItem('body-app-v1-tab', tab); } catch(e){}
+  render(); window.scrollTo({top:0});
+});
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  const open = S.drafts.filter(d => d.status === 'open').length;
+  $('#draftBadge').hidden = !open; $('#draftBadge').textContent = open;
+  $('#view').innerHTML = ({plan:vPlan, water:vWater, workout:vWorkout, draft:vDraft, history:vHistory, changes:vChanges}[tab] || vPlan)();
+  if (tab === 'workout') bindWorkout();
+}
+
+/* ---------- План ---------- */
+function vPlan(){
+  const p = S.profile, c = calc(p), today = dayKey();
+  const wk = weekStart(today);
+  const doneWeek = S.workouts.filter(w => w.d >= wk && w.d <= today).length;
+  const wt = waterTotal(today), wn = waterNorm(today);
+  const missed = missedDays();
+  const bmiTxt = c.bmi < 18.5 ? 'ниже нормы' : c.bmi < 25 ? 'в норме' : 'выше нормы';
+  const goalLine = p.target && Math.abs(p.target - p.weight) >= 0.5 ? `${GOALS[p.goal]}: ${p.weight} → ${p.target} кг` : GOALS[p.goal];
+  return `<div class="stack">
+  <section class="hero">
+    <div class="label">Цель</div>
+    <div class="goal">${esc(goalLine)}</div>
+    <div class="small">${c.weeks ? `При темпе ${Math.abs(c.rate).toLocaleString('ru-RU')} кг в неделю это примерно <b>${c.weeks} нед.</b> (≈ ${Math.max(1, Math.round(c.weeks/4.3))} мес.)` : c.rate && p.target != p.weight ? 'Целевой вес не совпадает с выбранной целью — проверь данные ниже.' : 'Держим текущую форму.'}</div>
+    <div class="small muted">ИМТ ${c.bmi.toLocaleString('ru-RU',{maximumFractionDigits:1})} — ${bmiTxt}</div>
+  </section>
+
+  ${missed.length ? `<section class="card"><h2>Пропущенные тренировки?</h2>
+    <div class="small muted">По плану были тренировки, но записи нет.</div>
+    <div class="list">${missed.map(k => `<div class="li"><div class="grow">${esc(fmtDayW(k))}</div>
+      <button class="b" onclick="missToDraft('${k}')">В черновик</button>
+      <button class="b ghost" onclick="dismissDay('${k}')">Не было в плане</button></div>`).join('')}</div></section>` : ''}
+
+  <section class="card">
+    <h2>Норма на день</h2>
+    <div class="grid">
+      <div class="tile"><span class="label">Калории</span><span class="big">${num(c.kcal)} <span class="unit">ккал</span></span></div>
+      <div class="tile"><span class="label">Белки</span><span class="big">${c.prot} <span class="unit">г</span></span></div>
+      <div class="tile"><span class="label">Жиры</span><span class="big">${c.fat} <span class="unit">г</span></span></div>
+      <div class="tile"><span class="label">Углеводы</span><span class="big">${c.carb} <span class="unit">г</span></span></div>
+      <div class="tile"><span class="label">Вода</span><span class="big">${L(c.waterBase)}–${L(c.waterTrain)} <span class="unit">л</span></span><span class="small muted">больше в день тренировки</span></div>
+      <div class="tile"><span class="label">Тренировок в неделю</span><span class="big">${esc(c.freq)}</span><span class="small muted">по 1 часу</span></div>
+    </div>
+    <div class="small muted">${esc(c.why)}</div>
+  </section>
+
+  <section class="card">
+    <h2>Сегодня, ${esc(fmtDay(today))}</h2>
+    <div class="row" style="justify-content:space-between"><span>Вода</span><span class="small"><b>${L(wt)}</b> из ${L(wn)} л</span></div>
+    <div class="bar water"><i style="width:${Math.min(100, wt/wn*100)}%"></i></div>
+    <div class="row" style="justify-content:space-between"><span>Тренировки на этой неделе</span><span class="small"><b>${doneWeek}</b> из ${p.trainDays.length}</span></div>
+    <div class="bar"><i style="width:${Math.min(100, doneWeek/Math.max(1,p.trainDays.length)*100)}%"></i></div>
+    <div class="row">
+      <label class="f" style="flex:1"><span>Вес сегодня, кг</span><input id="wToday" type="number" step="0.1" inputmode="decimal" placeholder="${esc(p.weight)}"></label>
+      <button class="b primary" style="align-self:flex-end" onclick="saveWeight()">Записать вес</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Мои данные</h2>
+    <div class="form">
+      <label class="f">Пол<select id="pSex"><option value="m"${p.sex==='m'?' selected':''}>Мужской</option><option value="f"${p.sex==='f'?' selected':''}>Женский</option></select></label>
+      <label class="f">Возраст<input id="pAge" type="number" value="${esc(p.age)}"></label>
+      <label class="f">Рост, см<input id="pHeight" type="number" value="${esc(p.height)}"></label>
+      <label class="f">Вес, кг<input id="pWeight" type="number" step="0.1" value="${esc(p.weight)}"></label>
+      <label class="f">Целевой вес, кг<input id="pTarget" type="number" step="0.5" value="${esc(p.target)}"></label>
+      <label class="f">Цель<select id="pGoal">${Object.entries(GOALS).map(([k,v]) => `<option value="${k}"${p.goal===k?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="f">Активность вне зала<select id="pAct">${Object.entries(ACT).map(([k,v]) => `<option value="${k}"${p.act===k?' selected':''}>${v}</option>`).join('')}</select></label>
+    </div>
+    <div class="f small muted">Дни тренировок</div>
+    <div class="row" id="pDays">${[1,2,3,4,5,6,0].map(d => `<label class="row small" style="gap:4px"><input type="checkbox" value="${d}"${p.trainDays.includes(d)?' checked':''}>${DOW_RU[d]}</label>`).join('')}</div>
+    <div><button class="b primary" onclick="saveProfile()">Сохранить и пересчитать</button></div>
+  </section>
+
+  <details class="card"><summary>Как это считается</summary>
+    <div class="small stack" style="gap:6px">
+      <div><b>Обмен веществ</b> по формуле Миффлина — Сан Жеора: 10 × вес + 6,25 × рост − 5 × возраст + 5 (для женщин −161). У тебя ${num(c.bmr)} ккал.</div>
+      <div><b>Расход за день</b>: обмен × ${c.factor.toLocaleString('ru-RU')} (активность и ${p.trainDays.length} тренировок в неделю) = ${num(c.tdee)} ккал.</div>
+      <div><b>Под цель</b>: набор +15%, сушка −18%, рельеф и поддержание без изменений.</div>
+      <div><b>Белок</b> 1,6–2,2 г на кг, <b>жиры</b> 0,8–1 г на кг, <b>углеводы</b> — всё остальное.</div>
+      <div><b>Вода</b>: 35 мл на кг веса, плюс 0,5 л в день тренировки.</div>
+      <div class="muted">Это средние цифры. Если 2–3 недели вес не растёт при наборе, добавь 200 ккал.</div>
+    </div>
+  </details>
+  </div>`;
+}
+function weekStart(k){ const d = dow(k); return addDays(k, -((d + 6) % 7)); }
+window.saveWeight = () => {
+  const v = parseFloat(String($('#wToday').value).replace(',', '.'));
+  if (!(v > 20 && v < 300)) return toast('Введи вес в килограммах');
+  const k = dayKey(), old = S.profile.weight, cOld = calc(S.profile);
+  S.weights = S.weights.filter(w => w.d !== k); S.weights.push({d:k, kg:v}); S.weights.sort((a,b) => a.d < b.d ? -1 : 1);
+  if (v !== +old) { S.profile.weight = v; logChange(`Вес: ${old} → ${v} кг`); normDiff(cOld); }
+  commit(); render(); toast('Вес записан');
+};
+function normDiff(cOld){
+  const c = calc(S.profile), parts = [];
+  if (c.kcal !== cOld.kcal) parts.push(`калории ${num(cOld.kcal)} → ${num(c.kcal)}`);
+  if (c.prot !== cOld.prot) parts.push(`белок ${cOld.prot} → ${c.prot} г`);
+  if (c.waterBase !== cOld.waterBase) parts.push(`вода ${L(cOld.waterBase)} → ${L(c.waterBase)} л`);
+  if (c.freq !== cOld.freq) parts.push(`тренировок ${cOld.freq} → ${c.freq}`);
+  if (parts.length) logChange('Норма пересчитана: ' + parts.join(', '));
+}
+window.saveProfile = () => {
+  const p = S.profile, cOld = calc(p);
+  const nw = {
+    sex:$('#pSex').value, age:+$('#pAge').value, height:+$('#pHeight').value, weight:+String($('#pWeight').value).replace(',', '.'),
+    target:+String($('#pTarget').value).replace(',', '.'), goal:$('#pGoal').value, act:$('#pAct').value,
+    trainDays:[...document.querySelectorAll('#pDays input:checked')].map(i => +i.value)
+  };
+  if (!(nw.age > 5 && nw.height > 100 && nw.weight > 20)) return toast('Проверь возраст, рост и вес');
+  const names = {sex:'Пол', age:'Возраст', height:'Рост', weight:'Вес', target:'Целевой вес', goal:'Цель', act:'Активность', trainDays:'Дни тренировок'};
+  const show = (k, v) => k === 'goal' ? GOALS[v] : k === 'act' ? ACT[v] : k === 'sex' ? (v === 'f' ? 'жен.' : 'муж.') : k === 'trainDays' ? (v.length ? [...v].sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d => DOW_RU[d]).join(', ') : 'нет') : v;
+  const diffs = Object.keys(names).filter(k => JSON.stringify(k === 'trainDays' ? [...p[k]].sort() : p[k]) !== JSON.stringify(k === 'trainDays' ? [...nw[k]].sort() : nw[k]));
+  if (!diffs.length) return toast('Ничего не изменилось');
+  diffs.forEach(k => logChange(`${names[k]}: ${show(k, p[k])} → ${show(k, nw[k])}`));
+  if (nw.weight !== p.weight) { const k = dayKey(); S.weights = S.weights.filter(w => w.d !== k); S.weights.push({d:k, kg:nw.weight}); S.weights.sort((a,b) => a.d < b.d ? -1 : 1); }
+  S.profile = nw; normDiff(cOld);
+  commit(); render(); toast('Сохранено и пересчитано');
+};
+window.missToDraft = k => {
+  S.drafts.push({id:uid(), name:'Пропущенная тренировка', detail:fmtDayW(k), from:k, missedDay:k, status:'open', ts:Date.now()});
+  logChange(`В черновик: пропущенная тренировка ${fmtDayW(k)}`); commit(); render(); toast('Добавлено в черновик');
+};
+window.dismissDay = k => { S.dismissed.push(k); commit(); render(); };
+
+/* ---------- Вода ---------- */
+function vWater(){
+  const k = dayKey(), list = S.water[k] || [], t = waterTotal(k), n = waterNorm(k);
+  const pct = Math.min(1, t/n), R = 52, C = 2*Math.PI*R;
+  const days = [...Array(7)].map((_, i) => addDays(k, i - 6));
+  const max = Math.max(...days.map(d => Math.max(waterTotal(d), waterNorm(d))));
+  const left = Math.max(0, n - t);
+  return `<div class="stack">
+  <section class="card">
+    <h2>Вода сегодня</h2>
+    <div class="waterglass">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${Math.round(pct*100)}% нормы">
+        <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--water-soft)" stroke-width="12"/>
+        <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--water)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 60 60)"/>
+        <text x="60" y="58" text-anchor="middle" style="font-size:20px;fill:var(--ink);font-family:var(--font-display)">${L(t)}</text>
+        <text x="60" y="76" text-anchor="middle">из ${L(n)} л</text>
+      </svg>
+      <div class="stack" style="gap:6px;flex:1;min-width:180px">
+        <div>${left ? `Осталось выпить <b>${L(left)} л</b>` : '<span class="pill good">Норма выполнена</span>'}</div>
+        <div class="small muted">${isTrainDay(k) ? 'Сегодня тренировка, норма выше на 0,5 л' : 'Сегодня день отдыха'}</div>
+      </div>
+    </div>
+    <div class="row">${[150,250,330,500].map(ml => `<button class="b water" onclick="addWater(${ml})">+${ml} мл</button>`).join('')}</div>
+    <div class="row"><input id="wCustom" type="number" inputmode="numeric" placeholder="Своё, мл" style="flex:1;max-width:180px"><button class="b" onclick="addWater(+$('#wCustom').value)">Добавить</button></div>
+  </section>
+  <section class="card">
+    <h2>Записи за день</h2>
+    ${list.length ? `<div class="list">${[...list].reverse().map(e => `<div class="li"><span class="pill water">${e[1]} мл</span><span class="grow muted small">${fmtTime(e[0])}</span><button class="b ghost" onclick="delWater(${e[0]})" aria-label="Удалить">Убрать</button></div>`).join('')}</div>` : '<div class="empty">Пока пусто. Нажми кнопку выше после каждого стакана.</div>'}
+  </section>
+  <section class="card">
+    <h2>Неделя</h2>
+    <div class="days">${days.map(d => { const v = waterTotal(d), nn = waterNorm(d); return `<div class="d" title="${L(v)} л"><span>${v ? L(v) : ''}</span><div class="col" style="height:${Math.max(8, nn/max*100)}%"><i style="height:${Math.min(100, v/nn*100)}%"></i></div><span>${DOW_RU[dow(d)]}</span></div>`; }).join('')}</div>
+    <div class="small muted">Высота столбика — норма дня, заливка — сколько выпил.</div>
+  </section></div>`;
+}
+window.addWater = ml => {
+  if (!(ml > 0 && ml <= 3000)) return toast('Введи количество в миллилитрах');
+  const k = dayKey(); (S.water[k] = S.water[k] || []).push([Date.now(), Math.round(ml)]);
+  const t = waterTotal(k), n = waterNorm(k);
+  commit(); render(); toast(t >= n && t - ml < n ? 'Норма воды на сегодня выполнена' : `+${ml} мл`);
+};
+window.delWater = ts => { const k = dayKey(); S.water[k] = (S.water[k] || []).filter(e => e[0] !== ts); commit(); render(); };
+
+/* ---------- Тренировка ---------- */
+const TEMPLATE = [
+  ['Приседания со штангой','3×8'],['Жим штанги лёжа','3×8'],['Тяга штанги в наклоне','3×10'],
+  ['Жим гантелей сидя','3×10'],['Подъём штанги на бицепс','3×12'],['Планка','3×40 с']
+];
+let W = null; // текущая незаписанная тренировка
+function newWorkout(){
+  const open = S.drafts.filter(d => d.status === 'open' && !d.missedDay);
+  return {d: dayKey(), note:'', items: open.map(d => ({id:uid(), name:d.name, detail:d.detail, done:false, draftId:d.id}))};
+}
+function vWorkout(){
+  if (!W) { try { W = JSON.parse(localStorage.getItem('body-app-v1-wip')) } catch(e){} }
+  if (!W) W = newWorkout();
+  const last = S.workouts[S.workouts.length - 1];
+  return `<div class="stack">
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Запись тренировки</h2>
+      <input id="wDate" type="date" value="${esc(W.d)}" style="width:auto"></div>
+    ${W.items.some(i => i.draftId) ? '<div class="note">Сверху стоят упражнения из черновика, которые ты пропустил раньше. Отметь, что доделал.</div>' : ''}
+    <div class="list" id="exList">${W.items.length ? W.items.map((it, i) => `<div class="li ex" data-i="${i}">
+        <input type="checkbox" data-f="done"${it.done?' checked':''} aria-label="Сделал">
+        <input data-f="name" value="${esc(it.name)}" placeholder="Упражнение">
+        <input class="det" data-f="detail" value="${esc(it.detail)}" placeholder="3×10, 40 кг">
+        <button class="b ghost" data-del="${i}" aria-label="Убрать">✕</button></div>`).join('') : '<div class="empty">Добавь упражнения или возьми шаблон.</div>'}</div>
+    <div class="row">
+      <button class="b" id="addEx">+ Упражнение</button>
+      ${last ? '<button class="b" id="repeatEx">Как в прошлый раз</button>' : ''}
+      <button class="b" id="tplEx">Шаблон «всё тело»</button>
+    </div>
+    <label class="f">Заметка<textarea id="wNote" rows="2" placeholder="Как прошло, самочувствие">${esc(W.note)}</textarea></label>
+    <div class="small muted">Что не отметишь галочкой, уйдёт в черновик, и в следующий раз появится здесь сверху.</div>
+    <div class="row"><button class="b primary" id="saveW">Записать тренировку</button><button class="b ghost" id="resetW">Очистить</button></div>
+  </section>
+  <section class="card"><h2>Последние тренировки</h2>
+    ${S.workouts.length ? `<div class="list">${S.workouts.slice(-5).reverse().map(wo => { const d = wo.items.filter(i=>i.done).length; return `<div class="li"><div class="grow"><b>${esc(fmtDayW(wo.d))}</b><div class="small muted">${esc(wo.items.map(i=>i.name).join(', ') || 'без упражнений')}</div></div><span class="pill ${d===wo.items.length?'good':'warn'}">${d}/${wo.items.length}</span></div>`; }).join('')}</div>` : '<div class="empty">Ещё нет записей.</div>'}
+  </section></div>`;
+}
+function saveWip(){ try { localStorage.setItem('body-app-v1-wip', JSON.stringify(W)); } catch(e){} }
+function bindWorkout(){
+  const list = $('#exList');
+  list.addEventListener('input', e => {
+    const row = e.target.closest('[data-i]'); if (!row) return;
+    const it = W.items[+row.dataset.i], f = e.target.dataset.f;
+    it[f] = f === 'done' ? e.target.checked : e.target.value; saveWip();
+  });
+  list.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; W.items.splice(+b.dataset.del, 1); saveWip(); render(); });
+  $('#wDate').onchange = e => { W.d = e.target.value || dayKey(); saveWip(); };
+  $('#wNote').oninput = e => { W.note = e.target.value; saveWip(); };
+  $('#addEx').onclick = () => { W.items.push({id:uid(), name:'', detail:'', done:false}); saveWip(); render(); const ins = document.querySelectorAll('#exList [data-f="name"]'); ins[ins.length-1]?.focus(); };
+  $('#tplEx').onclick = () => { TEMPLATE.forEach(([n, d]) => W.items.push({id:uid(), name:n, detail:d, done:false})); saveWip(); render(); };
+  const rep = $('#repeatEx'); if (rep) rep.onclick = () => { const last = S.workouts[S.workouts.length-1]; last.items.filter(i => !i.draftId).forEach(i => W.items.push({id:uid(), name:i.name, detail:i.detail, done:false})); saveWip(); render(); };
+  $('#resetW').onclick = () => { W = newWorkout(); saveWip(); render(); };
+  $('#saveW').onclick = saveWorkout;
+}
+function saveWorkout(){
+  const items = W.items.filter(i => i.name.trim());
+  if (!items.length) return toast('Добавь хотя бы одно упражнение');
+  const wo = {id:uid(), d:W.d, note:W.note.trim(), items:items.map(i => ({...i, name:i.name.trim(), detail:(i.detail||'').trim()}))};
+  let toDraft = 0, fixed = 0;
+  wo.items.forEach(i => {
+    const dr = i.draftId && S.drafts.find(d => d.id === i.draftId);
+    if (i.done && dr) { dr.status = 'done'; dr.doneTs = Date.now(); dr.doneIn = wo.d; fixed++; }
+    if (!i.done && !dr) { S.drafts.push({id:uid(), name:i.name, detail:i.detail, from:wo.d, status:'open', ts:Date.now()}); toDraft++; }
+  });
+  // закрыть пропущенную тренировку из черновика, если записали тренировку
+  const missed = S.drafts.find(d => d.status === 'open' && d.missedDay);
+  if (missed) { missed.status = 'done'; missed.doneTs = Date.now(); missed.doneIn = wo.d; fixed++; }
+  S.workouts.push(wo); S.workouts.sort((a,b) => a.d < b.d ? -1 : 1);
+  logChange(`Тренировка ${fmtDayW(wo.d)}: сделано ${wo.items.filter(i=>i.done).length} из ${wo.items.length}` + (toDraft ? `, в черновик ${toDraft}` : '') + (fixed ? `, отработано из черновика ${fixed}` : ''));
+  W = null; try { localStorage.removeItem('body-app-v1-wip'); } catch(e){}
+  commit(); render(); toast(toDraft ? `Записал. ${toDraft} в черновик` : 'Тренировка записана');
+}
+
+/* ---------- Черновик ---------- */
+function vDraft(){
+  const open = S.drafts.filter(d => d.status === 'open'), done = S.drafts.filter(d => d.status === 'done').slice(-15).reverse();
+  return `<div class="stack">
+  <section class="card">
+    <h2>Нужно доделать</h2>
+    <div class="small muted">Сюда попадает всё, что ты пропустил. Упражнения сами появятся в следующей тренировке.</div>
+    ${open.length ? `<div class="list">${open.map(d => `<div class="li"><div class="grow"><b>${esc(d.name)}</b>${d.detail ? ` <span class="muted small">${esc(d.detail)}</span>` : ''}<div class="small muted">пропущено ${esc(fmtDay(d.from))}</div></div>
+      <button class="b" onclick="draftDone('${d.id}')">Сделал</button>
+      <button class="b ghost danger" onclick="draftDel(this,'${d.id}')">Удалить</button></div>`).join('')}</div>` : '<div class="empty"><span class="pill good">Долгов нет</span></div>'}
+  </section>
+  <section class="card">
+    <h2>Добавить вручную</h2>
+    <div class="form"><label class="f">Что пропустил<input id="dName" placeholder="Например, жим ногами"></label><label class="f">Подробности<input id="dDet" placeholder="3×12"></label></div>
+    <div><button class="b primary" onclick="draftAdd()">В черновик</button></div>
+  </section>
+  ${done.length ? `<section class="card"><h2>Уже отработано</h2><div class="list">${done.map(d => `<div class="li"><span class="pill good">готово</span><div class="grow small">${esc(d.name)} <span class="muted">${esc(d.detail||'')}</span></div><span class="small muted">${esc(fmtDay(d.doneIn || dayKey(new Date(d.doneTs))))}</span></div>`).join('')}</div></section>` : ''}
+  </div>`;
+}
+window.draftDone = id => { const d = S.drafts.find(x => x.id === id); d.status = 'done'; d.doneTs = Date.now(); d.doneIn = dayKey(); logChange(`Черновик: отработано «${d.name}»`); if (W) { W.items = W.items.filter(i => i.draftId !== id); saveWip(); } commit(); render(); };
+window.draftDel = (btn, id) => {
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Точно удалить?'; return; }
+  const d = S.drafts.find(x => x.id === id); d.status = 'deleted'; logChange(`Черновик: удалено «${d.name}»`);
+  if (W) { W.items = W.items.filter(i => i.draftId !== id); saveWip(); } commit(); render();
+};
+window.draftAdd = () => {
+  const n = $('#dName').value.trim(); if (!n) return toast('Напиши, что пропустил');
+  const d = {id:uid(), name:n, detail:$('#dDet').value.trim(), from:dayKey(), status:'open', ts:Date.now()};
+  S.drafts.push(d); logChange(`В черновик: «${n}»`);
+  if (W) { W.items.unshift({id:uid(), name:d.name, detail:d.detail, done:false, draftId:d.id}); saveWip(); }
+  commit(); render(); toast('Добавлено');
+};
+
+/* ---------- История ---------- */
+function weightChart(){
+  const pts = S.weights.slice(-60);
+  if (pts.length < 2) return '<div class="empty">График появится после двух записей веса (вкладка «План»).</div>';
+  const Wd = 600, H = 170, pl = 34, pr = 12, pt = 12, pb = 24;
+  const vals = pts.map(p => p.kg), mn = Math.floor(Math.min(...vals) - 0.5), mx = Math.ceil(Math.max(...vals) + 0.5);
+  const x = i => pl + i * (Wd - pl - pr) / (pts.length - 1), y = v => pt + (mx - v) * (H - pt - pb) / (mx - mn);
+  const ticks = [mn, (mn+mx)/2, mx];
+  const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
+  const lastP = pts[pts.length-1];
+  return `<div style="overflow-x:auto"><svg viewBox="0 0 ${Wd} ${H}" style="width:100%;min-width:300px;height:auto" role="img" aria-label="График веса">
+    ${ticks.map(t => `<line x1="${pl}" x2="${Wd-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${t.toLocaleString('ru-RU')}</text>`).join('')}
+    <polygon points="${x(0)},${H-pb} ${line} ${x(pts.length-1)},${H-pb}" fill="var(--accent-soft)" opacity=".7"/>
+    <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="${x(pts.length-1)}" cy="${y(lastP.kg)}" r="4.5" fill="var(--accent)"/>
+    <text x="${pl}" y="${H-6}">${esc(fmtDay(pts[0].d))}</text><text x="${Wd-pr}" y="${H-6}" text-anchor="end">${esc(fmtDay(lastP.d))}</text>
+  </svg></div>`;
+}
+function vHistory(){
+  const keys = new Set([...Object.keys(S.water).filter(k => S.water[k].length), ...S.workouts.map(w => w.d), ...S.weights.map(w => w.d)]);
+  const days = [...keys].sort().reverse().slice(0, 60);
+  const first = S.weights[0], last = S.weights[S.weights.length-1];
+  return `<div class="stack">
+  <section class="card"><h2>Вес</h2>
+    ${first && last && first !== last ? `<div class="small">С ${esc(fmtDay(first.d))}: <b>${first.kg} → ${last.kg} кг</b> (${last.kg - first.kg >= 0 ? '+' : ''}${(last.kg-first.kg).toLocaleString('ru-RU',{maximumFractionDigits:1})})</div>` : ''}
+    ${weightChart()}
+  </section>
+  <section class="card"><h2>По дням</h2>
+    ${days.length ? `<div class="timeline">${days.map(k => {
+      const wo = S.workouts.filter(w => w.d === k), wt = waterTotal(k), wn = waterNorm(k), we = S.weights.find(w => w.d === k);
+      return `<div class="day"><div class="row" style="justify-content:space-between"><b>${esc(fmtDayW(k))}</b><div class="row" style="gap:6px">
+          ${wt ? `<span class="pill water">${L(wt)} / ${L(wn)} л</span>` : ''}${we ? `<span class="pill">${we.kg} кг</span>` : ''}</div></div>
+        ${wo.map(w => `<div class="small">${w.items.map(i => `<span class="${i.done?'':'muted'}">${i.done?'✓':'○'} ${esc(i.name)}${i.detail?` (${esc(i.detail)})`:''}</span>`).join('<br>')}${w.note ? `<div class="muted">«${esc(w.note)}»</div>` : ''}</div>`).join('')}
+      </div>`; }).join('')}</div>` : '<div class="empty">Здесь будет всё: вода, тренировки и вес по дням.</div>'}
+  </section></div>`;
+}
+
+/* ---------- Изменения ---------- */
+function vChanges(){
+  const ch = [...S.changes].reverse().slice(0, 300);
+  return `<div class="stack">
+  <section class="card"><h2>Что менялось</h2>
+    <div class="small muted">Каждое изменение данных, нормы, тренировок и черновика.</div>
+    ${ch.length ? `<div>${ch.map(c => `<div class="chg"><time>${esc(fmtTs(c.ts))}</time><div>${esc(c.text)}</div></div>`).join('')}</div>` : '<div class="empty">Пока ничего не менялось.</div>'}
+  </section>
+  <section class="card"><h2>Версии программы</h2>
+    ${APP_VERSIONS.slice().reverse().map(v => `<div><h3>Версия ${esc(v.v)} · ${esc(fmtDay(v.date))}</h3><ul class="small" style="margin:0;padding-left:18px">${v.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
+  </section></div>`;
+}
+
+/* ---------- start ---------- */
+loadLocal();
+if (!S.changes.length) { S.changes.push({ts: Date.now(), text:'Старт: 180 см, 56 кг, цель — набор массы до 68 кг, зал пн/ср/пт'}); }
+render();
+initCloud();
+</script>
+</body></html>

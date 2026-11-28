@@ -1,0 +1,1382 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Моё тело</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&family=Comfortaa:wght@400;500;700&family=Rubik:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Neucha&display=swap">
+<style>
+/* Layout: «Мята» — одна колонка мягких карточек на шалфейно-мятном фоне, меню внизу на телефоне и сверху на компьютере */
+:root{
+  --bg:#eef6f1; --surface:#ffffff; --surface-2:#f4faf6; --ink:#1f3a30; --muted:#617f73; --line:#dbe9e1;
+  --accent:#2f7d62; --accent-soft:#d3ebdf; --water:#2f96ad; --water-soft:#ddf0f3;
+  --good:#2b9466; --good-soft:#dcf2e6; --warn:#b77d22; --warn-soft:#f8ecd6; --bad:#c2504a;
+  --font-display:"Caveat","Nunito",cursive; --font-body:"Caveat","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --k:1.22; --kd:1; --fw:500; --btn:#17945f; --btn-ink:#ffffff; --tint:#c9ecd9; /* масштаб текста и заголовков под выбранный шрифт */
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121d19; --surface:#1a2924; --surface-2:#20322b; --ink:#e2eee8; --muted:#94afa4; --line:#2a4138;
+  --accent:#6fd0a8; --accent-soft:#1f3e33; --water:#6cc7da; --water-soft:#183a42;
+  --good:#6fd6a0; --good-soft:#173a2b; --warn:#e7b660; --warn-soft:#3a2e17; --bad:#f08a80; --btn:#45d796; --btn-ink:#0f2a1f; --tint:#1d4636; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121d19; --surface:#1a2924; --surface-2:#20322b; --ink:#e2eee8; --muted:#94afa4; --line:#2a4138;
+  --accent:#6fd0a8; --accent-soft:#1f3e33; --water:#6cc7da; --water-soft:#183a42;
+  --good:#6fd6a0; --good-soft:#173a2b; --warn:#e7b660; --warn-soft:#3a2e17; --bad:#f08a80; --btn:#45d796; --btn-ink:#0f2a1f; --tint:#1d4636; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-weight:var(--fw);font-size:calc(15px * var(--k));line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 96px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{font-family:var(--font-display);font-size:calc(32px * var(--kd));font-weight:700;margin:0;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-size:calc(25px * var(--kd));font-weight:700;line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h3{font-size:calc(15px * var(--k));margin:0 0 6px}
+.sync{font-size:calc(12px * var(--k));color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--good)}
+nav.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px;margin-bottom:16px;overflow-x:auto}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;color:var(--muted);font:inherit;font-size:calc(13px * var(--k));font-weight:600;padding:9px 6px;border-radius:10px;cursor:pointer;white-space:nowrap;position:relative}
+nav.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+nav.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;text-align:center;border-radius:9px;background:var(--warn);color:var(--surface);font-size:calc(11px * var(--k));line-height:18px}
+@media (max-width:620px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0;border-width:1px 0 0;z-index:5;
+    padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  nav.tabs button{font-size:calc(11px * var(--k));padding:8px 0;letter-spacing:-.01em}
+  nav.tabs .badge{position:absolute;top:0;right:2px;margin:0;min-width:16px;line-height:16px;font-size:calc(10px * var(--k));padding:0 4px}
+  .lg{display:none}
+}
+@media (min-width:621px){.sm{display:none}
+}
+.card{background:var(--surface);border:1px solid transparent;box-shadow:0 1px 2px rgba(31,58,48,.05);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.label{font-size:calc(12.7px * var(--k));color:var(--muted);font-weight:600}
+.big{font-family:var(--font-display);font-size:calc(33px * var(--kd));font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.unit{font-size:calc(13px * var(--k));color:var(--muted);font-family:var(--font-body)}
+.muted{color:var(--muted)} .small{font-size:calc(13px * var(--k))}
+.hero{background:var(--accent-soft);border:0;border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}
+.hero .goal{font-family:var(--font-display);font-size:calc(30px * var(--kd));font-weight:700;line-height:1.1;text-wrap:balance}
+.bar{height:10px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.water > i{background:var(--water)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > *{min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:calc(13px * var(--k));color:var(--muted);font-weight:500}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type="checkbox"]{width:20px;height:20px;accent-color:var(--good);flex:none}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+button.b{font:inherit;font-weight:700;font-size:calc(14px * var(--k));border-radius:999px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.b.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.b.water{background:var(--water-soft);border-color:transparent;color:var(--water)}
+button.b.ghost{background:none;border-color:transparent;color:var(--muted);padding:6px 8px}
+button.b.danger{color:var(--bad)}
+button.b:active{transform:translateY(1px)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .grow{flex:1;min-width:0}
+.pill{display:inline-block;font-size:calc(12px * var(--k));font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.water{background:var(--water-soft);color:var(--water)}
+.ex{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center}
+@media (max-width:520px){.ex{grid-template-columns:auto 1fr auto}.ex .det{grid-column:2/3}}
+.note{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:12px;font-size:calc(13.5px * var(--k))}
+details summary{cursor:pointer;font-weight:600}
+.waterglass{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ring{width:120px;height:120px;flex:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px}
+.days .d{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:calc(11px * var(--k));color:var(--muted);font-variant-numeric:tabular-nums}
+.days .col{width:100%;max-width:34px;background:var(--water-soft);border-radius:6px 6px 3px 3px;position:relative;overflow:hidden;flex:1;display:flex;align-items:flex-end}
+.days .col > i{display:block;width:100%;background:var(--water);transition:height .7s cubic-bezier(.2,.8,.2,1)}
+.timeline .day{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.timeline .day:first-child{border-top:0}
+.chg{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:calc(14px * var(--k))}
+.chg:first-child{border-top:0}
+.chg time{color:var(--muted);font-size:calc(12.5px * var(--k));font-variant-numeric:tabular-nums}
+svg text{fill:var(--muted);font-size:calc(11px * var(--k));font-family:var(--font-body)}
+.empty{color:var(--muted);font-size:calc(14px * var(--k));padding:6px 0}
+.toast{display:flex;align-items:center;gap:12px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:calc(14px * var(--k));z-index:9;max-width:calc(100% - 32px)}
+button,a,input,select,label{touch-action:manipulation}
+nav.tabs .ico{display:none}
+.fab{display:none}
+@media (max-width:620px){
+  body{font-size:calc(16px * var(--k))}
+  .wrap{padding-block:0 calc(150px + env(safe-area-inset-bottom,0px))}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:12px 10px;margin:0 0 4px}
+  h1{font-size:calc(19px * var(--k))}
+  .sync{font-size:calc(11.5px * var(--k));max-width:55%;text-align:right}
+  nav.tabs{gap:0;padding-top:4px}
+  nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:calc(10.5px * var(--k));padding:6px 0;min-height:54px;border-radius:12px}
+  nav.tabs button[aria-selected="true"]{background:none}
+  nav.tabs .ico{display:block;width:34px;height:26px;padding:3px 6px;border-radius:13px}
+  nav.tabs button[aria-selected="true"] .ico{background:var(--accent-soft)}
+  nav.tabs .badge{top:2px;right:calc(50% - 22px)}
+  input,select,textarea{font-size:calc(16px * var(--k));padding:11px 12px}
+  input[type="date"]{min-height:44px}
+  button.b{min-height:46px;font-size:calc(15px * var(--k));padding:10px 16px}
+  button.b.ghost{min-height:42px}
+  input[type="checkbox"]{width:26px;height:26px}
+  .card{padding:14px;border-radius:16px}
+  .hero{padding:16px}
+  .big{font-size:calc(22px * var(--k))}
+  .li.missed{flex-wrap:wrap}.li.missed .grow{flex-basis:100%}.li.missed .b{flex:1}
+  .waterbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .waterbtns .b{min-height:56px;font-size:calc(17px * var(--k))}
+  .row.actions > .b{flex:1 1 140px}
+  .fab{display:flex;align-items:center;gap:6px;position:fixed;z-index:6;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(80px + env(safe-area-inset-bottom,0px));
+    background:var(--water);color:var(--surface);border:0;border-radius:28px;padding:0 18px;height:52px;font:inherit;font-weight:700;font-size:calc(15px * var(--k));box-shadow:0 6px 18px rgba(20,90,150,.28);cursor:pointer}
+  .fab[hidden]{display:none}
+  .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+}
+.gear{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:calc(13.5px * var(--k));padding:10px 6px;border-radius:999px;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--accent);color:var(--surface)}
+html{transition:background-color .3s}
+.gear[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.grid#cPrev{grid-template-columns:repeat(3,1fr)}
+.rest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sync span{white-space:nowrap}
+.ex .hint{grid-column:2/-1;font-size:calc(12.5px * var(--k));color:var(--muted);margin-top:-4px}
+.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:7;background:var(--accent);color:var(--surface);border-radius:28px;padding:0 8px 0 20px;height:52px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:calc(18px * var(--k));font-variant-numeric:tabular-nums;box-shadow:0 6px 18px rgba(20,60,140,.3);white-space:nowrap}
+.timer button{border:0;background:rgba(255,255,255,.2);color:inherit;font:inherit;font-size:calc(14px * var(--k));border-radius:20px;height:38px;padding:0 14px;cursor:pointer}
+.timer.done{background:var(--good)}
+@media (max-width:620px){.timer{bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
+.toast .undo{border:0;background:none;color:var(--water);font:inherit;font-weight:700;padding:6px 4px;cursor:pointer;white-space:nowrap}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.onb{border:2px dashed var(--accent);background:var(--accent-soft)}
+/* ---- движение ---- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes flash{0%{background:var(--good-soft)}100%{background:transparent}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(23,152,204,.45)}100%{box-shadow:0 0 0 18px rgba(23,152,204,0)}}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.08)}100%{transform:scale(1)}}
+#view.enter .stack > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+.ringfg{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.li.tick{animation:flash .9s ease-out}
+.toast.show{animation:toastIn .28s cubic-bezier(.2,.8,.2,1)}
+.timing .fab{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+.fab.pulse{animation:ripple .6s ease-out}
+.bump{animation:bump .4s ease-out}
+polyline.draw{stroke-dasharray:1;animation:draw 1.1s cubic-bezier(.4,0,.2,1) both}
+button.b,.fab,.gear,nav.tabs button{transition:transform .12s, background-color .2s, color .2s}
+button.b:active,.fab:active,.gear:active{transform:scale(.96)}
+nav.tabs .ico{transition:background-color .25s, transform .25s}
+nav.tabs button[aria-selected="true"] .ico{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Выбор шрифта: data-font на <html>, по умолчанию рукописный */
+:root[data-font="nunito"]{--font-display:"Nunito",system-ui,sans-serif;--font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--k:1;--kd:.78;--fw:400}
+:root[data-font="comfortaa"]{--font-display:"Comfortaa","Nunito",system-ui,sans-serif;--font-body:"Comfortaa","Nunito",system-ui,sans-serif;--k:.96;--kd:.74;--fw:500}
+:root[data-font="rubik"]{--font-display:"Rubik",system-ui,sans-serif;--font-body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--k:1;--kd:.78;--fw:400}
+:root[data-font="lora"]{--font-display:"Lora",Georgia,serif;--font-body:"Lora",Georgia,"Times New Roman",serif;--k:1;--kd:.8;--fw:400}
+:root[data-font="neucha"]{--font-display:"Neucha","Caveat",cursive;--font-body:"Neucha","Caveat",cursive;--k:1.08;--kd:.82;--fw:400}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fonts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:10px 12px;cursor:pointer}
+.fonts button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.fonts .smp{font-size:26px;line-height:1.1}
+.fonts .nm{font-size:13px;color:var(--muted);font-family:system-ui,sans-serif}
+/* Упражнение: галочка и крестик в одном столбике */
+.ex{grid-template-columns:1fr 1fr auto!important;align-items:start;column-gap:12px}
+.ex [data-f="name"]{grid-column:1;grid-row:1}
+.ex .det{grid-column:2;grid-row:1}
+.ex .ctl{grid-column:3;grid-row:1 / span 2;align-self:center;display:flex;flex-direction:column;align-items:center}
+.ex .ctl .del{width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:12px;display:grid;place-items:center;font-size:15px;color:var(--muted)}
+.ex .hint{grid-column:1 / 3}
+@media (max-width:520px){.ex{grid-template-columns:1fr auto!important}.ex .det{grid-column:1;grid-row:2}.ex .ctl{grid-column:2}.ex .hint{grid-column:1 / -1}}
+.chk{position:relative;width:34px;height:34px;flex:none;display:block;cursor:pointer}
+.chk input{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0;opacity:0;cursor:pointer;z-index:1}
+.chk svg{width:100%;height:100%;display:block;border-radius:12px;border:2px solid var(--line);background:var(--surface);transition:background .2s,border-color .2s,transform .2s}
+.chk path{fill:none;stroke:var(--surface);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .3s cubic-bezier(.65,0,.35,1) .08s}
+.chk input:checked + svg{background:var(--good);border-color:var(--good)}
+.chk input:checked + svg path{stroke-dashoffset:0}
+.chk input:focus-visible + svg{outline:2px solid var(--accent);outline-offset:2px}
+.chk::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none}
+.li.tick .chk svg{animation:chkpop .45s cubic-bezier(.3,1.6,.5,1)}
+.li.tick .chk::after{animation:chkring .55s ease-out}
+.li.tick [data-f="name"]{animation:nameok .6s ease-out}
+@keyframes chkpop{0%{transform:scale(.8)}55%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes chkring{0%{box-shadow:0 0 0 0 var(--good)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes nameok{0%{color:var(--good)}100%{color:inherit}}
+@media (prefers-reduced-motion:reduce){.chk svg,.chk path{transition:none}.li.tick .chk svg,.li.tick .chk::after,.li.tick [data-f="name"]{animation:none}}
+
+/* Ярче-зелёные кнопки и поле упражнений */
+button.b{background:var(--tint);border-color:transparent;color:var(--ink)}
+button.b.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink);box-shadow:0 4px 14px color-mix(in srgb,var(--btn) 35%,transparent)}
+button.b.ghost{background:none;border-color:transparent;color:var(--muted)}
+button.b.water{background:var(--water-soft);color:var(--water)}
+#exList{gap:8px}
+#exList .ex{background:var(--tint);border:0;border-radius:18px;padding:12px 14px}
+.ex .exname{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:2px;min-width:0;align-self:center}
+.ex .exname b{font-size:calc(16px * var(--k))}
+.ex .exname span{color:var(--muted);font-size:calc(14px * var(--k))}
+.li.tick .exname b{animation:nameok .6s ease-out}
+#exList .ex.tick{animation:flashex .9s ease-out}
+@keyframes flashex{0%{background:color-mix(in srgb,var(--btn) 45%,var(--tint))}100%{background:var(--tint)}}
+
+/* Карточки выбора оформления */
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.skins button{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid transparent;cursor:pointer;text-align:left;font:inherit;box-shadow:0 0 0 1px var(--line)}
+.skins button[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.skins button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skins .sw{display:flex;flex-direction:column;gap:6px;padding:10px}
+.skins .sw i{display:block;height:7px;border-radius:4px}
+.skins .sw b{align-self:flex-start;font-size:12px;padding:3px 8px;font-family:system-ui,sans-serif;font-weight:700}
+.skins .nm{font-weight:700;font-size:calc(14px * var(--k))}
+
+/* ===== Детали под оформление: иконки вкладок, полоски, кнопки ===== */
+:root{--pill:999px}
+nav.tabs .ico *{transition:stroke-width .2s}
+/* Утренний зал: жирные спортивные иконки, активная вкладка залита синим, полоски в косую */
+:root[data-skin="morning"]{--pill:12px}
+:root[data-skin="morning"] nav.tabs .ico{stroke-width:2.4;stroke-linecap:butt;stroke-linejoin:miter}
+:root[data-skin="morning"] nav.tabs button[aria-selected="true"] .ico{background:var(--accent);color:var(--surface)}
+:root[data-skin="morning"] .bar > i{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px)}
+/* Железо: квадратные концы, активная вкладка подчёркнута жёлтой планкой, полоски «осторожно» */
+:root[data-skin="iron"]{--pill:6px}
+:root[data-skin="iron"] nav.tabs .ico{stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter;border-radius:2px}
+:root[data-skin="iron"] nav.tabs button[aria-selected="true"] .ico{background:none;box-shadow:inset 0 -3px 0 var(--accent);border-radius:0}
+:root[data-skin="iron"] .bar,:root[data-skin="iron"] .bar > i{border-radius:0}
+:root[data-skin="iron"] .bar > i{background-image:repeating-linear-gradient(135deg,transparent 0 8px,var(--bg) 8px 12px)}
+:root[data-skin="iron"] .card{border-color:var(--line)}
+/* Табло: тонкие светящиеся линии, цифры горят как на табло */
+:root[data-skin="board"]{--pill:10px}
+:root[data-skin="board"] nav.tabs .ico{stroke-width:1.6}
+:root[data-skin="board"] nav.tabs button[aria-selected="true"] .ico{background:none;filter:drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 7px var(--accent))}
+:root[data-skin="board"] .bar > i{box-shadow:0 0 8px var(--accent)}
+:root[data-skin="board"] .bar.water > i{box-shadow:0 0 8px var(--water)}
+:root[data-skin="board"] .big{text-shadow:0 0 10px color-mix(in srgb,var(--accent) 55%,transparent)}
+/* Доска тренера: иконки как мелом, активная обведена от руки, пунктирные карточки */
+:root[data-skin="chalk"]{--pill:8px}
+:root[data-skin="chalk"] nav.tabs .ico{stroke-width:2.3}
+:root[data-skin="chalk"] nav.tabs .ico > *{filter:url(#chalkFx)}
+:root[data-skin="chalk"] nav.tabs button[aria-selected="true"] .ico{background:none;outline:2px dashed var(--accent);outline-offset:-1px;border-radius:50% 45% 55% 48%;transform:translateY(-2px) rotate(-3deg)}
+:root[data-skin="chalk"] .card{border:2px dashed var(--line);box-shadow:none}
+:root[data-skin="chalk"] .bar{border-style:dashed}
+:root[data-skin="chalk"] .bar > i{filter:url(#chalkFx)}
+/* Рассвет: мягкие двухцветные иконки, градиентные полоски */
+:root[data-skin="dawn"]{--pill:14px}
+:root[data-skin="dawn"] nav.tabs .ico circle,:root[data-skin="dawn"] nav.tabs [data-tab="water"] .ico path{fill:color-mix(in srgb,currentColor 22%,transparent)}
+:root[data-skin="dawn"] nav.tabs button[aria-selected="true"] .ico{background:linear-gradient(120deg,var(--accent-soft),color-mix(in srgb,#e78fb3 30%,var(--accent-soft)))}
+:root[data-skin="dawn"] .bar > i{background-image:linear-gradient(90deg,var(--accent),#e78fb3)}
+:root[data-skin="dawn"] .bar.water > i{background-image:linear-gradient(90deg,var(--water),var(--accent))}
+/* Бумага и море: тонкие журнальные линии, активная вкладка с чертой сверху, строгие полоски */
+:root[data-skin="sea"]{--pill:4px}
+:root[data-skin="sea"] nav.tabs .ico{stroke-width:1.4}
+:root[data-skin="sea"] nav.tabs button[aria-selected="true"] .ico{background:none;box-shadow:inset 0 2px 0 var(--accent);border-radius:0}
+:root[data-skin="sea"] .bar,:root[data-skin="sea"] .bar > i{border-radius:0;height:8px}
+:root[data-skin="sea"] .card{box-shadow:none;border:1px solid var(--line)}
+/* Тихая ночь: мягкое свечение вокруг активной иконки */
+:root[data-skin="night"]{--pill:14px}
+:root[data-skin="night"] nav.tabs .ico{stroke-width:1.8}
+:root[data-skin="night"] nav.tabs button[aria-selected="true"] .ico{box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+:root[data-skin="night"] .bar > i{box-shadow:0 0 6px color-mix(in srgb,var(--accent) 50%,transparent)}
+/* Форма кнопок по оформлению */
+button.b,.fab,.timer{border-radius:var(--pill)}
+.skins .ics{display:flex;gap:8px}.skins .ics svg{width:22px;height:22px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Моё тело</h1>
+    <div class="row" style="gap:10px;flex-wrap:nowrap">
+      <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">На устройстве</span></div>
+      <button class="gear" id="themeBtn" aria-label="Сменить тему"><svg id="themeIco" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button>
+      <button class="gear" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button data-tab="plan" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>План</span></button>
+    <button data-tab="water"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 3-6.5 6-11z"/></svg><span>Вода</span></button>
+    <button data-tab="cardio"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v5M6 12l3-4h4l3 3 3 1M11 15l-1-4"/></svg><span>Кардио</span></button>
+    <button data-tab="workout"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><span class="lg">Тренировка</span><span class="sm">Зал</span></button>
+    <button data-tab="draft"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1.2 1.2L7.5 5M4 12h2.5M4 18h2.5"/></svg><span>Черновик</span><span class="badge" id="draftBadge" hidden>0</span></button>
+    <button data-tab="history"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>История</span></button>
+  </nav>
+  <main id="view"></main>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="chalkFx" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feComposite in="d" in2="n" operator="out" result="c"/><feBlend in="d" in2="c" mode="normal"/></filter></svg>
+<button class="fab" id="fab" onclick="addWater(250);this.classList.remove('pulse');void this.offsetWidth;this.classList.add('pulse')" aria-label="Выпил 250 мл воды"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3c3 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 3-6.5 6-11z"/></svg>+250 мл</button>
+<div class="toast" id="toast" hidden></div>
+<div class="timer" id="timer" hidden><span id="timerTxt">1:30</span><button id="timerAdd">+30 с</button><button id="timerStop">Стоп</button></div>
+
+<script>
+const TZ = 'Asia/Almaty';
+const APP_VERSIONS = [
+  {v:'1.15', date:'2026-11-29', items:[
+    'Новое оформление «Стандарт»: светло-синее, с прежними значками вкладок',
+    'У «Мяты» свои значки: росток, чашка, ветер, сердце, лист, веточка'
+  ]},
+  {v:'1.14', date:'2026-11-28', items:[
+    'Иконки вкладок, полоски прогресса, кнопки и карточки меняются вместе с оформлением',
+    'У каждого оформления свой набор значков вкладок и кнопки воды, их видно на карточках выбора'
+  ]},
+  {v:'1.13', date:'2026-11-28', items:[
+    'Выбор оформления в настройках: Мята, Утренний зал, Железо, Табло, Доска тренера, Рассвет, Бумага и море, Тихая ночь',
+    'У каждого оформления светлый и тёмный вид'
+  ]},
+  {v:'1.12', date:'2026-11-28', items:[
+    'Упражнения из программы нельзя переписать: название и подходы показаны текстом, можно только вписать вес',
+    'Кнопки и поле с упражнениями стали ярче-зелёными'
+  ]},
+  {v:'1.11', date:'2026-11-28', items:[
+    'Выбор шрифта в настройках: рукописный, тетрадка, мягкий, круглый, чёткий, книжный',
+    'В «Зале» у упражнения осталась только галочка справа, крестик убран (лишнее упражнение: сотри название)',
+    'Галочка рисуется с анимацией, «Отметить все» отмечает по очереди'
+  ]},
+  {v:'1.10', date:'2026-11-28', items:[
+    'Весь текст рукописным шрифтом Caveat, мелкий текст, кнопки и поля стали крупнее'
+  ]},
+  {v:'1.9', date:'2026-11-28', items:[
+    'Рукописный шрифт Caveat, как в «Доске тренера», для заголовков и крупных цифр'
+  ]},
+  {v:'1.8', date:'2026-11-28', items:[
+    'Новое оформление «Мята»: мягкий зелёный, круглые кнопки, шрифт Nunito',
+    'Светлая и тёмная тема: кнопка вверху и выбор в настройках (по умолчанию как в телефоне)'
+  ]},
+  {v:'1.7', date:'2026-11-28', items:[
+    'Плавные переходы между вкладками, карточки появляются по очереди',
+    'Полоски, кольцо воды и столбики недели заполняются, цифры норм «набегают»',
+    'График веса рисуется линией, отметка упражнения подсвечивается'
+  ]},
+  {v:'1.6', date:'2026-11-28', items:[
+    'Главная начинается с «Сегодня»: вода и тренировка в одно касание',
+    'Кнопка «Отменить» после любого важного действия',
+    'Перед записью тренировки предупреждает, сколько уйдёт в черновик; есть «Отметить все»',
+    'Старые пункты черновика (больше 3 недель) не лезут в тренировку, их можно убрать разом',
+    'Ссылки прямо на вкладку, например …#workout; Enter сохраняет формы'
+  ]},
+  {v:'1.5', date:'2026-11-28', items:[
+    'В каждой программе три разные тренировки в неделю (A, B, C), вместе они равномерно нагружают всё тело',
+    'Вкладка «Кардио» стоит рядом с «Водой»'
+  ]},
+  {v:'1.4', date:'2026-11-28', items:[
+    '11 программ: по 3–4 на массу, рельеф, сушку и поддержание, плюс дома без железа',
+    'Калории и вода пересчитываются под выбранную программу; если цель не совпадает, программа предложит её поменять',
+    'Вкладка «Кардио»: шаги, ходьба, бег, велосипед, темп, скорость и сожжённые калории',
+    'Норма калорий и воды на день растёт от кардио и шагов'
+  ]},
+  {v:'1.3', date:'2026-11-28', items:[
+    'Программы тренировок под цель: набор массы, верх/низ, сушка, поддержание формы',
+    'Кнопка «Начать» грузит следующую тренировку по очереди',
+    'Выбранная программа уходит в еженедельный план в Google Календаре'
+  ]},
+  {v:'1.2', date:'2026-11-28', items:[
+    'Настройки за шестерёнкой: мои данные, журнал изменений, версии',
+    'Таймер отдыха между подходами',
+    'Подсказка «прошлый раз» под каждым упражнением'
+  ]},
+  {v:'1.1', date:'2026-11-28', items:[
+    'Вид под телефон: нижнее меню с иконками, крупные кнопки и поля',
+    'Плавающая кнопка «+250 мл» воды на любой вкладке',
+    'Шапка закреплена сверху, поля не увеличивают экран на iPhone'
+  ]},
+  {v:'1.0', date:'2026-11-24', items:[
+    'Расчёт калорий, БЖУ, воды и числа тренировок по весу, росту и цели',
+    'Вкладка «Вода»: отметки за день, норма с учётом дня тренировки, неделя на графике',
+    'Вкладка «Тренировка»: запись упражнений, шаблон, повтор прошлой тренировки',
+    'Черновик: всё, что не сделал, переносится в следующую тренировку',
+    'История по дням и график веса',
+    'Журнал изменений: что и когда поменялось'
+  ]}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA', {timeZone: TZ});
+const keyToDate = k => new Date(k + 'T12:00:00Z');
+const dow = k => keyToDate(k).getUTCDay(); // 0=вс
+const addDays = (k, n) => { const d = keyToDate(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
+const fmtDay = k => keyToDate(k).toLocaleDateString('ru-RU', {day:'numeric', month:'long', timeZone:'UTC'});
+const fmtDayW = k => keyToDate(k).toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
+const fmtTime = ts => new Date(ts).toLocaleTimeString('ru-RU', {timeZone: TZ, hour:'2-digit', minute:'2-digit'});
+const fmtTs = ts => new Date(ts).toLocaleDateString('ru-RU', {timeZone: TZ, day:'numeric', month:'short'}) + ', ' + fmtTime(ts);
+const num = n => Math.round(n).toLocaleString('ru-RU');
+const L = ml => (ml/1000).toLocaleString('ru-RU', {maximumFractionDigits:2});
+const DOW_RU = ['вс','пн','вт','ср','чт','пт','сб'];
+const GOALS = {mass:'Набор массы', recomp:'Рельеф (масса без жира)', keep:'Поддержание', cut:'Сушка / похудение'};
+const ACT = {low:'Сидячий день', mid:'Немного хожу', high:'Много на ногах'};
+
+const snap = () => JSON.stringify({S, W: typeof W === 'undefined' ? null : W});
+function toast(t, undo){
+  const el = $('#toast'); el.textContent = t; el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  el.style.marginBottom = $('#timer') && !$('#timer').hidden ? '64px' : '';
+  if (undo) {
+    const b = document.createElement('button'); b.className = 'undo'; b.textContent = 'Отменить';
+    b.onclick = () => { try { const o = JSON.parse(undo); S = o.S; W = o.W; saveWip(); } catch(e){} el.hidden = true; commit(); render(); toast('Отменено'); };
+    el.appendChild(b);
+  }
+  clearTimeout(toast.t); toast.t = setTimeout(()=> el.hidden = true, undo ? 5000 : 2200);
+}
+
+/* ---------- state ---------- */
+function defaultState(){
+  return {
+    v:1, updated:0, created:dayKey(),
+    profile:{sex:'m', age:30, height:178, weight:75, target:72, goal:'mass', act:'low', trainDays:[1,3,5]},
+    water:{},      // dayKey -> [[ts, ml], ...]
+    weights:[],    // {d, kg}
+    workouts:[],   // {id, d, items:[{id,name,detail,done,draftId}], note}
+    drafts:[],     // {id, name, detail, from, status:'open'|'done'|'deleted', ts, doneTs}
+    dismissed:[],  // dayKeys of planned days the user said were not planned
+    changes:[],    // {ts, text}
+    program:null,
+    steps:{},      // dayKey -> шаги за день
+    cardio:[]      // {id, d, type, km, min, steps}
+  };
+}
+let S = defaultState();
+function loadLocal(){ try { const raw = localStorage.getItem('body-app-state'); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch(e){} }
+function saveLocal(){ try { localStorage.setItem('body-app-state', JSON.stringify(S)); } catch(e){} }
+
+/* cloud (artifact db) */
+let planRef = null, lastPlan = '';
+let ref = null, lastSaved = 0, saveTimer = null, saving = Promise.resolve();
+function commit(){
+  S.updated = Date.now();
+  saveLocal();
+  if (!ref) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const payload = {json: JSON.stringify(S), updated: S.updated};
+    lastSaved = S.updated;
+    saving = saving.then(() => ref.set(payload)).then(syncPlan).then(() => setSync(true)).catch(() => setSync(false, 'Облако не ответило, сохранено на устройстве'));
+  }, 600);
+}
+function setSync(ok, text){ $('#syncDot').classList.toggle('ok', !!ok); $('#syncText').textContent = text || (ok ? 'В облаке' : 'На устройстве'); }
+async function initCloud(){
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    ref = db.collection('data/users/' + id).doc('state');
+    planRef = db.collection('data/users/' + id).doc('plan');
+    planRef.get().then(d => { lastPlan = d.exists ? (d.data().sig || '') : ''; syncPlan(); }).catch(() => {});
+    let first = true;
+    const timer = setTimeout(() => setSync(false, 'Облако не отвечает, сохраняю на устройстве'), 10000);
+    ref.onSnapshot(snap => {
+      if (snap.metadata.fromCache && first) return;
+      clearTimeout(timer);
+      if (snap.exists) {
+        const d = snap.data();
+        if (d.updated !== lastSaved && d.updated > (S.updated || 0) - 1) {
+          try { S = Object.assign(defaultState(), JSON.parse(d.json)); saveLocal(); render(); } catch(e){}
+        }
+      } else if (first && S.updated) {
+        commit(); // перенести локальные данные в облако
+      }
+      first = false;
+      setSync(true);
+    }, () => { clearTimeout(timer); ref = null; setSync(false, 'Облако недоступно, сохраняю на устройстве'); });
+  } catch(e){}
+}
+
+function planDoc(){
+  const prog = curProg(); if (!prog) return null;
+  const nx = nextSession(prog);
+  const body = {
+    programId: S.program.id, programName: prog.name, goal: GOALS[S.profile.goal],
+    weight: S.profile.weight, trainDays: [...S.profile.trainDays].sort((a,b) => ((a+6)%7)-((b+6)%7)).map(d => DOW_RU[d]),
+    nextSession: nx.key, order: prog.sessions.map(x => x.key),
+    sessions: prog.sessions.map(se => ({key:se.key, title:se.title, exercises:se.ex.map(e => ({name:e[0], scheme:e[1], rest:e[2]}))})),
+    recentWorkouts: S.workouts.slice(-6).map(w => ({date:w.d, session:w.day || null, items:w.items.map(i => ({name:i.name, detail:detTxt(i), done:i.done}))})),
+    openDrafts: S.drafts.filter(d => d.status === 'open').map(d => ({name:d.name, detail:d.detail, from:d.from}))
+  };
+  return body;
+}
+function syncPlan(){
+  if (!planRef) return;
+  const body = planDoc(); if (!body) return;
+  const js = JSON.stringify(body); if (js.length > 200000) return;
+  let h = 5381; for (let i = 0; i < js.length; i++) h = ((h << 5) + h + js.charCodeAt(i)) | 0;
+  const sig = String(h >>> 0);
+  if (sig === lastPlan) return;
+  lastPlan = sig;
+  return planRef.set({...body, sig, updated: new Date().toISOString()}).catch(() => { lastPlan = ''; });
+}
+function logChange(text){ S.changes.push({ts: Date.now(), text}); }
+
+/* ---------- calculations ---------- */
+function calc(p){
+  const w = +p.weight, h = +p.height, a = +p.age;
+  const bmr = 10*w + 6.25*h - 5*a + (p.sex === 'f' ? -161 : 5); // Миффлин — Сан Жеор
+  const n = p.trainDays.length;
+  const base = {low:1.2, mid:1.3, high:1.4}[p.act] || 1.2;
+  const pr = (typeof PROGRAMS !== 'undefined' && S.program) ? PROGRAMS[S.program.id] : null;
+  const factor = base + Math.min(n, 6) * (pr ? pr.kf : 0.05); // за каждую тренировку в неделю, зависит от программы
+  const tdee = bmr * factor;
+  const g = {
+    mass:   {k:1.15, prot:2.0, fat:1.0, rate:0.3,  freq:'3–4', why:'Мышцам нужен стимул 2 раза в неделю на каждую группу. 3 тренировки на всё тело это дают, 4 ускорят набор.'},
+    recomp: {k:1.0,  prot:2.2, fat:0.9, rate:0.1,  freq:'4',   why:'Еда около нормы, высокий белок и 4 силовые тренировки, чтобы мышцы росли без лишнего жира.'},
+    keep:   {k:1.0,  prot:1.6, fat:1.0, rate:0,    freq:'3',   why:'Трёх тренировок хватает, чтобы держать форму и силу.'},
+    cut:    {k:0.82, prot:2.2, fat:0.8, rate:-0.5, freq:'3–4 + 2 кардио', why:'Силовые сохраняют мышцы, кардио по 30 минут добавляет расход.'}
+  }[p.goal];
+  const kcal = Math.round(tdee * g.k / 10) * 10;
+  const prot = Math.round(w * g.prot), fat = Math.round(w * g.fat);
+  const carb = Math.max(0, Math.round((kcal - prot*4 - fat*9) / 4));
+  const waterBase = Math.round(w * 35 / 50) * 50;
+  const waterTrain = waterBase + (pr ? pr.water : 500);
+  const bmi = w / Math.pow(h/100, 2);
+  const diff = (+p.target || w) - w;
+  let weeks = null;
+  if (g.rate && Math.sign(diff) === Math.sign(g.rate) && Math.abs(diff) >= 0.5) weeks = Math.ceil(Math.abs(diff / g.rate));
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal, prot, fat, carb, waterBase, waterTrain, bmi, weeks, rate:g.rate, freq: pr ? String(pr.days) : g.freq, why: pr ? `Программа «${pr.name}»: ${pr.about}` : g.why, factor, eatBack: p.goal === 'cut' ? 0.5 : 1};
+}
+const isTrainDay = k => S.profile.trainDays.includes(dow(k)) || S.workouts.some(w => w.d === k);
+const waterNorm = k => { const c = calc(S.profile); return Math.round(((isTrainDay(k) ? c.waterTrain : c.waterBase) + act(k).waterAdd) / 50) * 50; };
+const waterTotal = k => (S.water[k] || []).reduce((s, e) => s + e[1], 0);
+/* ---------- активность: шаги, ходьба, бег ---------- */
+const CTYPES = {walk:{n:'Ходьба', met:3.5, perKm:0.5, stride:0.415}, run:{n:'Бег', met:9.8, perKm:1.0, stride:0.65}, bike:{n:'Велосипед', met:7, perKm:0.3, stride:0}};
+const STEP_GOAL = {mass:7000, recomp:9000, keep:8000, cut:10000};
+const STEP_BASE = {low:4000, mid:7000, high:10000};
+function cardioCalc(e){
+  const t = CTYPES[e.type] || CTYPES.walk, kg = +S.profile.weight || 60;
+  let km = +e.km || 0;
+  if (!km && e.steps && t.stride) km = e.steps * (+S.profile.height || 175) * t.stride / 100000;
+  const min = +e.min || 0;
+  const kcal = km ? kg * km * t.perKm : min ? t.met * kg * min / 60 : 0;
+  const pace = km && min ? min / km : 0;
+  return {km, min, kcal: Math.round(kcal), pace, speed: km && min ? km / (min / 60) : 0};
+}
+const fmtPace = m => m ? Math.floor(m) + ':' + String(Math.round((m % 1) * 60)).padStart(2, '0') + ' мин/км' : '—';
+const kmFmt = x => x.toLocaleString('ru-RU', {maximumFractionDigits: 2});
+function act(k){
+  const steps = (S.steps || {})[k] || 0, sess = (S.cardio || []).filter(e => e.d === k);
+  const kg = +S.profile.weight || 60, stride = (+S.profile.height || 175) * 0.415 / 100;
+  const stepKm = steps * stride / 1000;
+  const over = Math.max(0, steps - (STEP_BASE[S.profile.act] || 4000));
+  let kcal = Math.round(over * stride / 1000 * kg * 0.5), min = 0, km = stepKm;
+  sess.forEach(e => { const r = cardioCalc(e); min += r.min; if (!(steps && e.type === 'walk')) { kcal += r.kcal; if (e.type !== 'walk' || !steps) km += r.km; } });
+  return {steps, kcal, min, km, sess, waterAdd: Math.round(min * 10)};
+}
+function missedDays(){
+  const today = dayKey(), out = [];
+  for (let i = 1; i <= 14; i++) {
+    const k = addDays(today, -i);
+    if (!S.profile.trainDays.includes(dow(k))) continue;
+    if (S.workouts.some(w => w.d === k)) continue;
+    if (S.dismissed.includes(k)) continue;
+    if (S.created && k < S.created) continue;
+    if (S.drafts.some(d => d.missedDay === k)) continue;
+    out.push(k);
+  }
+  return out;
+}
+
+/* ---------- тема ---------- */
+const ICO = {
+  light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+};
+
+// Оформления: у каждого светлая (L) и тёмная (D) палитра, порядок полей как в SKIN_KEYS. Мята = базовые токены в CSS; Стандарт = исходные значки.
+const SKIN_KEYS = ['bg','surface','surface-2','ink','muted','line','accent','accent-soft','water','water-soft','good','good-soft','btn','btn-ink','tint'];
+const SKINS = [
+  {id:'mint', name:'Мята', r:20, L:'#eef6f1 #ffffff #f4faf6 #1f3a30 #617f73 #dbe9e1 #2f7d62 #d3ebdf #2f96ad #ddf0f3 #2b9466 #dcf2e6 #17945f #ffffff #c9ecd9', D:'#121d19 #1a2924 #20322b #e2eee8 #94afa4 #2a4138 #6fd0a8 #1f3e33 #6cc7da #183a42 #6fd6a0 #173a2b #45d796 #0f2a1f #1d4636'},
+  {id:'std', name:'Стандарт', r:16, L:'#eef4fb #ffffff #f5f9fd #1b2b40 #5f7189 #dbe5f0 #2f6fd6 #dde8fa #1f9bd1 #dcf0fa #2b9466 #dcf2e6 #2f6fd6 #ffffff #dfe9f8', D:'#111a26 #182433 #1e2c3e #e3ebf5 #95a6bb #2a3a50 #7eaaf5 #1d3150 #62c2ec #15364a #6fd6a0 #173a2b #6a9cf2 #0d1622 #1d2f48'},
+  {id:'morning', name:'Утренний зал', r:16, L:'#eaf1f8 #ffffff #f3f7fc #13263f #5d7189 #d5e1ee #1f5fbf #dbe7f8 #1798cc #dcf0f9 #1f9d6b #dcf3e8 #1f5fbf #ffffff #d6e5f8', D:'#0f1a2b #16243a #1b2c46 #e3ecf8 #93a7c2 #26395a #7fb0ff #1c3358 #5cc6ee #143a4d #5fd6a0 #15382b #5d9bff #0b1628 #1d3354'},
+  {id:'iron', name:'Железо', r:6, L:'#f0efeb #ffffff #f6f5f1 #1b1e22 #66655f #dcdad3 #8a6800 #f6ebc4 #1f7f96 #dceff3 #3d8a2a #e3f1da #f2b705 #1b1e22 #f3e7bd', D:'#1b1e22 #25292e #2a2e34 #eceae4 #9d9b94 #363b42 #f2b705 #3a3317 #6cc7da #1b3940 #8fd16a #26361c #f2b705 #1b1e22 #2f3238'},
+  {id:'board', name:'Табло', r:10, L:'#e8edf7 #ffffff #f2f5fb #0e1730 #55658c #cfd8ea #d9281e #fbe0de #0a8fc0 #d8eff9 #14915e #d9f1e6 #e0312a #ffffff #dfe6f5', D:'#0e1730 #16224a #101b3a #dfe6f5 #8fa0c8 #24336a #ff5a50 #3a1a2a #2ad1ff #0e2f48 #3ee0a0 #0f3330 #ff3b30 #ffffff #1b2a58'},
+  {id:'chalk', name:'Доска тренера', r:8, L:'#f6f1e1 #fffdf6 #faf5e6 #2a2a24 #7a7158 #e3d9bd #2f5e4e #e6eedd #2b7f99 #dcedf1 #3a8a4a #e1f0dc #20302a #f6f1e1 #efe6c9', D:'#20302a #263a33 #1c2a25 #f1efe6 #c9c6b8 #3a5047 #e9d9a8 #3b4234 #9fd3e8 #24403f #a8dc8f #2a4030 #e9d9a8 #2a2a24 #2e463d'},
+  {id:'dawn', name:'Рассвет', r:18, L:'#f3e6ef #fffafc #faf1f6 #2d2547 #6a5f8c #e8d8e6 #7d63de #ebe4fb #5a8fe0 #e2ebfb #3f9f7a #ddf1e8 #2d2547 #ffffff #ece3f7', D:'#1d1a2b #272338 #2e2a42 #ece7f7 #a79fc4 #3a3452 #b5a4ff #332c52 #8fb6ff #23304f #7fdcb3 #1d3a33 #b5a4ff #1d1a2b #2f2948'},
+  {id:'sea', name:'Бумага и море', r:6, L:'#f7f4ee #ffffff #fbf9f4 #1d2b2f #6c7a7c #e5dfd3 #0f5c63 #d9ecea #3aa6a0 #dcf0ee #2e8a5a #dff0e4 #0f5c63 #ffffff #e3efe9', D:'#13201f #1a2b2a #203331 #ece8df #9fb0ad #2b403e #6fd0c6 #1b3a38 #6cc9c2 #173936 #7fd6a2 #183a2a #6fd0c6 #0f1d1c #1f3a37'},
+  {id:'night', name:'Тихая ночь', r:16, L:'#eceef6 #ffffff #f5f6fb #1e2230 #5f6784 #d9dcea #4f5fd6 #e3e6fb #2a8aa0 #dcf0f4 #2e8f64 #dcf1e7 #5b6af0 #ffffff #e2e5f7', D:'#1e2230 #262b3b #2b3147 #dfe3f0 #9aa2bf #333950 #aab6ff #2f3658 #7fc8d8 #213a44 #8fd8b0 #213a33 #8e9bff #161a26 #2b3147'}
+];
+const skinPal = (sk, dark) => Object.fromEntries((dark ? sk.D : sk.L).split(' ').map((c, i) => [SKIN_KEYS[i], c]));
+(function buildSkinCSS(){
+  const decl = (sk, dark) => Object.entries(skinPal(sk, dark)).map(([k, v]) => `--${k}:${v}`).join(';') + `;--r:${sk.r}px` + (dark ? ';color-scheme:dark' : '');
+  const css = SKINS.filter(sk => sk.id !== 'mint').map(sk => { const a = `:root[data-skin="${sk.id}"]`;
+    return `${a}{${decl(sk,false)}}\n@media (prefers-color-scheme: dark){${a}:not([data-theme="light"]){${decl(sk,true)}}}\n${a}[data-theme="dark"]{${decl(sk,true)}}`; }).join('\n');
+  const st = document.createElement('style'); st.id = 'skins'; st.textContent = css; document.head.appendChild(st);
+})();
+
+// Свои значки вкладок под каждое оформление (mint берёт исходные из разметки)
+const SKIN_ICONS = {
+  mint:{ plan:'<path d="M12 21v-8M12 13c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    water:'<path d="M5 8h12l-1.2 12H6.2zM17 10h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M10 4c2 0 3 1.5 3 3-2 0-3-1.5-3-3z"/>',
+    cardio:'<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>',
+    workout:'<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/><path d="M8.5 11.5h2l1-2 1.5 4 1-2h1.5"/>',
+    draft:'<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l7-7M9 11v4M13 8v4"/>',
+    history:'<path d="M12 21V8M12 12l-4-3M12 10l4-3M12 16l-5-2M12 15l5-2M12 8l-2-3M12 8l2-3"/>' },
+  morning:{ plan:'<path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 5v2M5.6 8.6l1.4 1.4M18.4 8.6L17 10"/>',
+    water:'<path d="M10 3h4v3l2 2v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8l2-2z"/><path d="M8 12h8"/>',
+    cardio:'<circle cx="12" cy="13" r="7"/><path d="M12 13V9.5M10 3h4M12 3v3M18 7l1.5-1.5"/>',
+    workout:'<path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2"/><circle cx="12" cy="15" r="6"/>',
+    draft:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 13l2 2 4-4"/>',
+    history:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>' },
+  iron:{ plan:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+    water:'<path d="M6 7h9l3 3v10H6zM9 7V4h4v3M9 13h6"/>',
+    cardio:'<path d="M2 12h5l2-5 3 10 2-5h8"/>',
+    workout:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M12 18v3"/>',
+    draft:'<path d="M4 5h3v3H4zM4 11h3v3H4zM4 17h3v3H4zM10 6.5h10M10 12.5h10M10 18.5h10"/>',
+    history:'<path d="M6 3h12M6 21h12M7 3l5 9-5 9M17 3l-5 9 5 9"/>' },
+  board:{ plan:'<rect x="3" y="5" width="18" height="13" rx="1.5"/><path d="M12 5v13M7.5 9v5M15 9h3v2.5h-3V14h3"/>',
+    water:'<path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+    cardio:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+    workout:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',
+    draft:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    history:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h2v4H7zM12 11h.01M12 13h.01M15 10h2v2h-2v2h2"/>' },
+  chalk:{ plan:'<circle cx="6" cy="7" r="2.5"/><path d="M15.5 4.5l4 4M19.5 4.5l-4 4M6 18c4.5 0 9-2 11.5-6.5M14.5 11.5l3-.2.4 3"/>',
+    water:'<path d="M6 4h12l-1.5 16h-9zM7 9h10"/>',
+    cardio:'<path d="M3 19l5-6 4 3 6-9M14 7h4v4"/>',
+    workout:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
+    draft:'<path d="M10 6h10M10 12h10M10 18h7M5 4v4M3.3 5l3.4 2M3.3 7l3.4-2M5 12h.01M5 18h.01"/>',
+    history:'<path d="M5 5v14M9 5v14M13 5v14M17 5v14M3 15l17-6"/>' },
+  dawn:{ plan:'<path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 6v3M4.5 10l2 1.5M19.5 10l-2 1.5M8 20h8"/>',
+    water:'<path d="M9 4c2 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7z"/><path d="M17 11c1.2 1.8 2.5 3 2.5 4.3a2.5 2.5 0 0 1-5 0c0-1.3 1.3-2.5 2.5-4.3z"/>',
+    cardio:'<ellipse cx="8" cy="8" rx="2.5" ry="4"/><ellipse cx="16" cy="14" rx="2.5" ry="4"/><path d="M7 15h2M15 21h2"/>',
+    workout:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 2 2 2 3 0-3 1-5 1-7z"/>',
+    draft:'<path d="M20 4C11 4 6 10 5 19M20 4c0 8-6 12-12 12M9 15l-4 5"/>',
+    history:'<path d="M15 4a7 7 0 1 0 5 11 6 6 0 0 1-5-11z"/><path d="M6 4v3M4.5 5.5h3"/>' },
+  sea:{ plan:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    water:'<path d="M3 16c3 0 3-3 6-3s3 3 6 3 3-3 6-3M3 20c3 0 3-3 6-3s3 3 6 3 3-3 6-3M12 3c2 3 3 4.5 3 6a3 3 0 0 1-6 0c0-1.5 1-3 3-6z"/>',
+    cardio:'<path d="M12 3v13M12 4l7 11h-7M12 7l-5 8h5M3 18h18l-2 3H5z"/>',
+    workout:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 10h8M4 13a8 8 0 0 0 16 0M4 13l-1 2M20 13l1 2"/>',
+    draft:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+    history:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/>' },
+  night:{ plan:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    water:'<path d="M11 4c3 4.5 5.5 7.5 5.5 10.5a5.5 5.5 0 0 1-11 0C5.5 11.5 8 8.5 11 4z"/><path d="M19 3v4M17 5h4"/>',
+    cardio:'<path d="M15 4l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3L10.2 7.5l3.3-.5zM9 14l-6 6M11 17l-3 3"/>',
+    workout:'<rect x="2.5" y="9" width="3" height="6" rx="1.5"/><rect x="5.5" y="7" width="3" height="10" rx="1.5"/><rect x="15.5" y="7" width="3" height="10" rx="1.5"/><rect x="18.5" y="9" width="3" height="6" rx="1.5"/><path d="M8.5 12h7"/>',
+    draft:'<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 .5 9z"/><path d="M9 14h6"/>',
+    history:'<circle cx="5" cy="17" r="1.3"/><circle cx="10" cy="9" r="1.3"/><circle cx="16" cy="13" r="1.3"/><circle cx="19" cy="5" r="1.3"/><path d="M5.7 15.8l3.6-5.6M11.1 9.8l3.8 2.4M16.5 11.8l2-5.5"/>' }
+};
+const BASE_ICONS = {};
+document.querySelectorAll('#tabs button[data-tab]').forEach(b => { const svg = b.querySelector('.ico'); if (svg) BASE_ICONS[b.dataset.tab] = svg.innerHTML; });
+const iconFor = (skin, t) => (SKIN_ICONS[skin] && SKIN_ICONS[skin][t]) || BASE_ICONS[t] || '';
+function applySkinIcons(){
+  document.querySelectorAll('#tabs button[data-tab]').forEach(b => { const svg = b.querySelector('.ico'); if (svg) svg.innerHTML = iconFor(skinPref, b.dataset.tab); });
+  const fs = document.querySelector('#fab svg'); if (fs) fs.innerHTML = iconFor(skinPref, 'water');
+}
+let skinPref = 'mint';
+try { skinPref = localStorage.getItem('body-app-skin') || 'mint'; } catch(e){}
+if (!SKINS.some(x => x.id === skinPref)) skinPref = 'mint';
+function applySkin(){ if (skinPref === 'mint') document.documentElement.removeAttribute('data-skin'); else document.documentElement.setAttribute('data-skin', skinPref); applySkinIcons(); }
+function setSkin(k){ skinPref = k; try { localStorage.setItem('body-app-skin', k); } catch(e){} applySkin(); if (tab === 'settings') render(); }
+applySkin();
+function skinCard(sk){ const p = skinPal(sk, effTheme() === 'dark');
+  return `<button role="radio" aria-checked="${skinPref === sk.id}" onclick="setSkin('${sk.id}')" style="background:${p.bg};color:${p.ink};border-radius:${Math.min(sk.r,16)}px">
+    <span class="sw" style="background:${p.surface};border-radius:${Math.max(sk.r-8,3)}px"><i style="background:${p.accent};width:70%"></i><i style="background:${p.water};width:45%"></i><b style="background:${p.btn};color:${p['btn-ink']};border-radius:${Math.max(sk.r-8,3)}px">Записать</b></span>
+    <span class="ics" style="color:${p.accent}">${['plan','water','cardio','workout'].map(t => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconFor(sk.id, t)}</svg>`).join('')}</span>
+    <span class="nm" style="color:${p.ink}">${sk.name}</span></button>`; }
+const FONTS = [['caveat','Рукописный','Caveat'],['neucha','Тетрадка','Neucha'],['nunito','Мягкий','Nunito'],['comfortaa','Круглый','Comfortaa'],['rubik','Чёткий','Rubik'],['lora','Книжный','Lora']];
+let fontPref = 'caveat';
+try { fontPref = localStorage.getItem('body-app-font') || 'caveat'; } catch(e){}
+function applyFont(){ if (fontPref === 'caveat') document.documentElement.removeAttribute('data-font'); else document.documentElement.setAttribute('data-font', fontPref); }
+function setFont(k){ fontPref = k; try { localStorage.setItem('body-app-font', k); } catch(e){} applyFont(); if (tab === 'settings') render(); }
+applyFont();
+let themePref = 'auto';
+try { themePref = localStorage.getItem('body-app-theme') || 'auto'; } catch(e){}
+const sysDark = () => { try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch(e){ return false; } };
+const hostTheme = document.documentElement.getAttribute('data-theme');
+function effTheme(){ return themePref === 'auto' ? (hostTheme || (sysDark() ? 'dark' : 'light')) : themePref; }
+function applyTheme(){
+  if (themePref === 'auto') { if (hostTheme) document.documentElement.setAttribute('data-theme', hostTheme); else document.documentElement.removeAttribute('data-theme'); }
+  else document.documentElement.setAttribute('data-theme', themePref);
+  const t = effTheme(), ico = document.getElementById('themeIco');
+  if (ico) ico.innerHTML = t === 'dark' ? ICO.light : ICO.dark;
+  const btn = document.getElementById('themeBtn'); if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
+}
+function setTheme(pref){ themePref = pref; try { localStorage.setItem('body-app-theme', pref); } catch(e){} applyTheme(); if (tab === 'settings') render(); }
+window.setTheme = setTheme; window.setFont = setFont; window.setSkin = setSkin;
+document.getElementById('themeBtn').onclick = () => { setTheme(effTheme() === 'dark' ? 'light' : 'dark'); toast(effTheme() === 'dark' ? 'Тёмная тема' : 'Светлая тема'); };
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch(e){}
+applyTheme();
+
+/* ---------- tabs ---------- */
+let tab = 'plan', prevTab = 'plan';
+try { tab = localStorage.getItem('body-app-tab') || 'plan'; } catch(e){}
+if (tab === 'changes' || tab === 'settings') tab = 'plan';
+const TABS = ['plan','water','cardio','workout','draft','history'];
+const fromHash = () => { const h = (location.hash || '').slice(1); return TABS.includes(h) ? h : null; };
+tab = fromHash() || tab;
+function go(t){
+  tab = t; try { localStorage.setItem('body-app-tab', tab); } catch(e){}
+  try { if (TABS.includes(t) && location.hash !== '#' + t) history.replaceState(null, '', '#' + t); } catch(e){}
+  render(); window.scrollTo({top:0});
+}
+window.go = go;
+window.addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== tab) { tab = h; render(); } });
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  go(b.dataset.tab);
+});
+window.goTrain = () => { go('workout'); const nx = curProg() && nextSession(); if (nx && W && !W.items.some(i => !i.draftId)) loadSession(nx.key); };
+// Enter отправляет короткие формы
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  const map = {wToday: 'saveWeight', stepsIn: 'saveSteps', wCustom: null, dName: 'draftAdd', cKm: 'saveCardio', cMin: 'saveCardio'};
+  if (e.target.id === 'wCustom') { e.preventDefault(); addWater(+e.target.value); return; }
+  const fn = map[e.target.id]; if (fn && window[fn]) { e.preventDefault(); window[fn](); }
+});
+
+const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } })();
+function animateView(view, entering, prev){
+  if (RM) return;
+  const from = (els, prop, list, zero) => els.forEach((el, i) => {
+    const target = el.style[prop], start = entering ? zero : (list && list[i] != null ? list[i] : target);
+    if (start === target) return;
+    const tr = el.style.transition; el.style.transition = 'none'; el.style[prop] = start;
+    void el.offsetWidth; el.style.transition = tr; requestAnimationFrame(() => { el.style[prop] = target; });
+  });
+  from([...view.querySelectorAll('.bar > i')], 'width', prev && prev.bars, '0%');
+  from([...view.querySelectorAll('.days .col > i')], 'height', prev && prev.cols, '0%');
+  view.querySelectorAll('.ringfg').forEach((el, i) => {
+    const target = el.getAttribute('stroke-dashoffset'), C = el.getAttribute('stroke-dasharray');
+    const start = entering ? C : (prev && prev.ring[i] != null ? prev.ring[i] : target);
+    if (start === target) return;
+    el.style.transition = 'none'; el.style.strokeDashoffset = start; void el.getBoundingClientRect();
+    el.style.transition = ''; requestAnimationFrame(() => { el.style.strokeDashoffset = target; });
+  });
+  if (!entering) { view.querySelectorAll('polyline.draw').forEach(el => el.classList.remove('draw')); return; }
+  view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
+  view.querySelectorAll('.stack > *').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
+  // счётчики: целые числа в крупных цифрах
+  view.querySelectorAll('.big').forEach(el => {
+    const tn = el.firstChild; if (!tn || tn.nodeType !== 3) return;
+    const raw = tn.nodeValue.trim(); if (!/^\d[\d\s\u00a0]*$/.test(raw)) return;
+    const val = parseInt(raw.replace(/\D/g, ''), 10); if (!(val > 9)) return;
+    const t0 = performance.now(), dur = 700, tail = tn.nodeValue.endsWith(' ') ? ' ' : '';
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      tn.nodeValue = Math.round(val * e).toLocaleString('ru-RU') + tail; if (k < 1) requestAnimationFrame(step); };
+    tn.nodeValue = '0' + tail; requestAnimationFrame(step);
+  });
+}
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  $('#fab').hidden = !['plan','cardio','workout'].includes(tab);
+  $('#gear').setAttribute('aria-pressed', tab === 'settings');
+  const open = S.drafts.filter(d => d.status === 'open').length;
+  $('#draftBadge').hidden = !open; $('#draftBadge').textContent = open;
+  const view = $('#view'), entering = render.last !== tab; render.last = tab;
+  const prev = entering ? null : {
+    bars: [...view.querySelectorAll('.bar > i')].map(e => e.style.width),
+    cols: [...view.querySelectorAll('.days .col > i')].map(e => e.style.height),
+    ring: [...view.querySelectorAll('.ringfg')].map(e => e.getAttribute('stroke-dashoffset'))
+  };
+  view.innerHTML = ({plan:vPlan, water:vWater, workout:vWorkout, draft:vDraft, history:vHistory, settings:vSettings, cardio:vCardio}[tab] || vPlan)();
+  if (tab === 'workout') bindWorkout();
+  animateView(view, entering, prev);
+  if (tab === 'cardio') bindCardio();
+}
+
+/* ---------- План ---------- */
+function vPlan(){
+  const p = S.profile, c = calc(p), today = dayKey();
+  const wk = weekStart(today);
+  const doneWeek = S.workouts.filter(w => w.d >= wk && w.d <= today).length;
+  const wt = waterTotal(today), wn = waterNorm(today);
+  const missed = missedDays();
+  const bmiTxt = c.bmi < 18.5 ? 'ниже нормы' : c.bmi < 25 ? 'в норме' : 'выше нормы';
+  const goalLine = p.target && Math.abs(p.target - p.weight) >= 0.5 ? `${GOALS[p.goal]}: ${p.weight} → ${p.target} кг` : GOALS[p.goal];
+  const prog = curProg(), nxs = prog ? nextSession(prog) : null;
+  const trainToday = p.trainDays.includes(dow(today)) && !S.workouts.some(w => w.d === today);
+  return `<div class="stack">
+  ${!prog ? `<section class="card onb"><h2>С чего начать</h2><div class="small">Выбери программу тренировок под свою цель. Это минута, и дальше программа сама подскажет, что делать в каждый день.</div><div><button class="b primary" onclick="go('workout')">Выбрать программу</button></div></section>` : ''}
+  <section class="card">
+    <h2>Сегодня, ${esc(fmtDay(today))}</h2>
+    <div class="quick">
+      <button class="b water" onclick="addWater(250)">+250 мл воды</button>
+      ${trainToday && nxs ? `<button class="b primary" onclick="goTrain()">Начать: ${esc(nxs.title)}</button>` : `<button class="b" onclick="go('cardio')">Ввести шаги</button>`}
+    </div>
+    <div class="row" style="justify-content:space-between"><span>Вода</span><span class="small"><b>${L(wt)}</b> из ${L(wn)} л</span></div>
+    <div class="bar water"><i style="width:${Math.min(100, wt/wn*100)}%"></i></div>
+    ${(() => { const a = act(today), sg = STEP_GOAL[p.goal]; return `<div class="row" style="justify-content:space-between"><span>Шаги</span><span class="small"><b>${num(a.steps)}</b> из ${num(sg)}</span></div>
+    <div class="bar"><i style="width:${Math.min(100, a.steps/sg*100)}%;background:var(--good)"></i></div>
+    ${a.kcal ? `<div class="small">Активность сегодня: <b>−${num(a.kcal)} ккал</b>. Норма на сегодня <b>${num(c.kcal + Math.round(a.kcal * c.eatBack / 10) * 10)} ккал</b>${c.eatBack < 1 ? ' (на сушке возвращаем половину сожжённого)' : ''}.</div>` : ''}`; })()}
+    <div class="row" style="justify-content:space-between"><span>Тренировки на этой неделе</span><span class="small"><b>${doneWeek}</b> из ${p.trainDays.length}</span></div>
+    <div class="bar"><i style="width:${Math.min(100, doneWeek/Math.max(1,p.trainDays.length)*100)}%"></i></div>
+    <div class="row">
+      <label class="f" style="flex:1"><span>Вес сегодня, кг</span><input id="wToday" type="number" step="0.1" inputmode="decimal" placeholder="${esc(p.weight)}"></label>
+      <button class="b primary" style="align-self:flex-end" onclick="saveWeight()">Записать вес</button>
+    </div>
+  </section>
+
+  <section class="hero">
+    <div class="label">Цель</div>
+    <div class="goal">${esc(goalLine)}</div>
+    <div class="small">${c.weeks ? `При темпе ${Math.abs(c.rate).toLocaleString('ru-RU')} кг в неделю это примерно <b>${c.weeks} нед.</b> (≈ ${Math.max(1, Math.round(c.weeks/4.3))} мес.)` : c.rate && p.target != p.weight ? 'Целевой вес не совпадает с выбранной целью — проверь данные ниже.' : 'Держим текущую форму.'}</div>
+    <div class="small muted">ИМТ ${c.bmi.toLocaleString('ru-RU',{maximumFractionDigits:1})} — ${bmiTxt}</div>
+  </section>
+
+  ${missed.length ? `<section class="card"><h2>Пропущенные тренировки?</h2>
+    <div class="small muted">По плану были тренировки, но записи нет.</div>
+    <div class="list">${missed.map(k => `<div class="li missed"><div class="grow">${esc(fmtDayW(k))}</div>
+      <button class="b" onclick="missToDraft('${k}')">В черновик</button>
+      <button class="b ghost" onclick="dismissDay('${k}')">Не было в плане</button></div>`).join('')}</div></section>` : ''}
+
+  <section class="card">
+    <h2>Норма на день</h2>
+    <div class="grid">
+      <div class="tile"><span class="label">Калории</span><span class="big">${num(c.kcal)} <span class="unit">ккал</span></span></div>
+      <div class="tile"><span class="label">Белки</span><span class="big">${c.prot} <span class="unit">г</span></span></div>
+      <div class="tile"><span class="label">Жиры</span><span class="big">${c.fat} <span class="unit">г</span></span></div>
+      <div class="tile"><span class="label">Углеводы</span><span class="big">${c.carb} <span class="unit">г</span></span></div>
+      <div class="tile"><span class="label">Вода</span><span class="big">${L(c.waterBase)}–${L(c.waterTrain)} <span class="unit">л</span></span><span class="small muted">больше в день тренировки</span></div>
+      <div class="tile"><span class="label">Тренировок в неделю</span><span class="big">${esc(c.freq)}</span><span class="small muted">по 1 часу</span></div>
+      <div class="tile"><span class="label">Шагов в день</span><span class="big">${num(STEP_GOAL[p.goal])}</span><span class="small muted">кардио добавляет еду и воду</span></div>
+    </div>
+    <div class="small muted">${esc(c.why)}</div>
+  </section>
+
+  <button class="b ghost" style="align-self:flex-start" onclick="openSettings()">Изменить мои данные или цель →</button>
+  </div>`;
+}
+function weekStart(k){ const d = dow(k); return addDays(k, -((d + 6) % 7)); }
+window.saveWeight = () => {
+  const v = parseFloat(String($('#wToday').value).replace(',', '.'));
+  if (!(v > 20 && v < 300)) return toast('Введи вес в килограммах');
+  const u = snap(), k = dayKey(), old = S.profile.weight, cOld = calc(S.profile);
+  S.weights = S.weights.filter(w => w.d !== k); S.weights.push({d:k, kg:v}); S.weights.sort((a,b) => a.d < b.d ? -1 : 1);
+  if (v !== +old) { S.profile.weight = v; logChange(`Вес: ${old} → ${v} кг`); normDiff(cOld); }
+  commit(); render(); toast('Вес записан', u);
+};
+function normDiff(cOld){
+  const c = calc(S.profile), parts = [];
+  if (c.kcal !== cOld.kcal) parts.push(`калории ${num(cOld.kcal)} → ${num(c.kcal)}`);
+  if (c.prot !== cOld.prot) parts.push(`белок ${cOld.prot} → ${c.prot} г`);
+  if (c.waterBase !== cOld.waterBase) parts.push(`вода ${L(cOld.waterBase)} → ${L(c.waterBase)} л`);
+  if (c.freq !== cOld.freq) parts.push(`тренировок ${cOld.freq} → ${c.freq}`);
+  if (parts.length) logChange('Норма пересчитана: ' + parts.join(', '));
+}
+window.saveProfile = () => {
+  const p = S.profile, cOld = calc(p);
+  const nw = {
+    sex:$('#pSex').value, age:+$('#pAge').value, height:+$('#pHeight').value, weight:+String($('#pWeight').value).replace(',', '.'),
+    target:+String($('#pTarget').value).replace(',', '.'), goal:$('#pGoal').value, act:$('#pAct').value,
+    trainDays:[...document.querySelectorAll('#pDays input:checked')].map(i => +i.value)
+  };
+  if (!(nw.age > 5 && nw.height > 100 && nw.weight > 20)) return toast('Проверь возраст, рост и вес');
+  const names = {sex:'Пол', age:'Возраст', height:'Рост', weight:'Вес', target:'Целевой вес', goal:'Цель', act:'Активность', trainDays:'Дни тренировок'};
+  const show = (k, v) => k === 'goal' ? GOALS[v] : k === 'act' ? ACT[v] : k === 'sex' ? (v === 'f' ? 'жен.' : 'муж.') : k === 'trainDays' ? (v.length ? [...v].sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d => DOW_RU[d]).join(', ') : 'нет') : v;
+  const diffs = Object.keys(names).filter(k => JSON.stringify(k === 'trainDays' ? [...p[k]].sort() : p[k]) !== JSON.stringify(k === 'trainDays' ? [...nw[k]].sort() : nw[k]));
+  if (!diffs.length) return toast('Ничего не изменилось');
+  diffs.forEach(k => logChange(`${names[k]}: ${show(k, p[k])} → ${show(k, nw[k])}`));
+  if (nw.weight !== p.weight) { const k = dayKey(); S.weights = S.weights.filter(w => w.d !== k); S.weights.push({d:k, kg:nw.weight}); S.weights.sort((a,b) => a.d < b.d ? -1 : 1); }
+  S.profile = nw; normDiff(cOld);
+  commit(); render(); toast('Сохранено и пересчитано');
+};
+window.missToDraft = k => {
+  S.drafts.push({id:uid(), name:'Пропущенная тренировка', detail:fmtDayW(k), from:k, missedDay:k, status:'open', ts:Date.now()});
+  logChange(`В черновик: пропущенная тренировка ${fmtDayW(k)}`); commit(); render(); toast('Добавлено в черновик');
+};
+window.dismissDay = k => { S.dismissed.push(k); commit(); render(); };
+
+/* ---------- Вода ---------- */
+function vWater(){
+  const k = dayKey(), list = S.water[k] || [], t = waterTotal(k), n = waterNorm(k);
+  const pct = Math.min(1, t/n), R = 52, C = 2*Math.PI*R;
+  const days = [...Array(7)].map((_, i) => addDays(k, i - 6));
+  const max = Math.max(...days.map(d => Math.max(waterTotal(d), waterNorm(d))));
+  const left = Math.max(0, n - t);
+  return `<div class="stack">
+  <section class="card">
+    <h2>Вода сегодня</h2>
+    <div class="waterglass">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${Math.round(pct*100)}% нормы">
+        <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--water-soft)" stroke-width="12"/>
+        <circle class="ringfg" cx="60" cy="60" r="${R}" fill="none" stroke="var(--water)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 60 60)"/>
+        <text x="60" y="58" text-anchor="middle" style="font-size:calc(30px * var(--kd));font-weight:700;fill:var(--ink);font-family:var(--font-display)">${L(t)}</text>
+        <text x="60" y="76" text-anchor="middle">из ${L(n)} л</text>
+      </svg>
+      <div class="stack" style="gap:6px;flex:1;min-width:180px">
+        <div>${left ? `Осталось выпить <b>${L(left)} л</b>` : '<span class="pill good">Норма выполнена</span>'}</div>
+        <div class="small muted">${isTrainDay(k) ? 'Сегодня тренировка, норма выше на 0,5 л' : 'Сегодня день отдыха'}</div>
+      </div>
+    </div>
+    <div class="waterbtns row">${[150,250,330,500].map(ml => `<button class="b water" onclick="addWater(${ml})">+${ml} мл</button>`).join('')}</div>
+    <div class="row"><input id="wCustom" type="number" inputmode="numeric" placeholder="Своё, мл" style="flex:1;max-width:180px"><button class="b" onclick="addWater(+$('#wCustom').value)">Добавить</button></div>
+  </section>
+  <section class="card">
+    <h2>Записи за день</h2>
+    ${list.length ? `<div class="list">${[...list].reverse().map(e => `<div class="li"><span class="pill water">${e[1]} мл</span><span class="grow muted small">${fmtTime(e[0])}</span><button class="b ghost" onclick="delWater(${e[0]})" aria-label="Удалить">Убрать</button></div>`).join('')}</div>` : '<div class="empty">Пока пусто. Нажми кнопку выше после каждого стакана.</div>'}
+  </section>
+  <section class="card">
+    <h2>Неделя</h2>
+    <div class="days">${days.map(d => { const v = waterTotal(d), nn = waterNorm(d); return `<div class="d" title="${L(v)} л"><span>${v ? L(v) : ''}</span><div class="col" style="height:${Math.max(8, nn/max*100)}%"><i style="height:${Math.min(100, v/nn*100)}%"></i></div><span>${DOW_RU[dow(d)]}</span></div>`; }).join('')}</div>
+    <div class="small muted">Высота столбика — норма дня, заливка — сколько выпил.</div>
+  </section></div>`;
+}
+window.addWater = ml => {
+  if (!(ml > 0 && ml <= 3000)) return toast('Введи количество в миллилитрах');
+  const u = snap(), k = dayKey(); (S.water[k] = S.water[k] || []).push([Date.now(), Math.round(ml)]);
+  try { navigator.vibrate && navigator.vibrate(12); } catch(e){}
+  const t = waterTotal(k), n = waterNorm(k);
+  commit(); render(); toast(t >= n && t - ml < n ? 'Норма воды на сегодня выполнена' : `+${ml} мл, всего ${L(t)} из ${L(n)} л`, u);
+};
+window.delWater = ts => { const u = snap(), k = dayKey(); S.water[k] = (S.water[k] || []).filter(e => e[0] !== ts); commit(); render(); toast('Запись воды убрана', u); };
+
+/* ---------- Тренировка ---------- */
+/* Каждая программа — 3 разные тренировки в неделю (A/B/C). Вместе они равномерно нагружают всё тело:
+   ноги, толкающие (грудь, плечи, трицепс), тянущие (спина, бицепс) и корпус в каждой неделе. */
+const PROGRAMS = {
+  fb3: {name:'Всё тело A/B/C', goals:['mass','keep'], days:3, lvl:'новичок', kf:.05, water:500,
+    about:'Классика для набора массы. Каждая тренировка на всё тело, но упражнения разные, так что мышцы получают нагрузку под разными углами.',
+    sessions:[
+      {key:'A', title:'Тренировка A', ex:[['Присед со штангой','4×6-8','2-3 мин'],['Жим лёжа','4×6-8','2-3 мин'],['Тяга штанги в наклоне','3×8-10','2 мин'],['Жим гантелей над головой','3×8-10','2 мин'],['Планка','3×30-45 с','60 с']]},
+      {key:'B', title:'Тренировка B', ex:[['Румынская тяга','4×6-8','2-3 мин'],['Жим гантелей на наклонной','3×8-10','2 мин'],['Тяга верхнего блока','3×8-10','2 мин'],['Выпады с гантелями','3×8-10 на ногу','90 с'],['Сгибания на бицепс','3×10-12','60-90 с'],['Разгибания на трицепс','3×10-12','60-90 с']]},
+      {key:'C', title:'Тренировка C', ex:[['Жим ногами','4×10','2 мин'],['Отжимания на брусьях','3×8-10','2 мин'],['Тяга гантели одной рукой','3×10','90 с'],['Махи гантелями в стороны','3×12-15','60 с'],['Подъём на носки','3×15','60 с'],['Скручивания','3×15','45 с']]}
+    ]},
+  ul4: {name:'Верх / низ / всё тело', goals:['mass','recomp'], days:3, lvl:'средний', kf:.05, water:500,
+    about:'Один день верх, один день ноги, один день всё тело тяжёлыми базовыми. Больше объёма на мышцу, чем в простом «всё тело».',
+    sessions:[
+      {key:'UA', title:'Верх', ex:[['Жим лёжа','4×6-8','2-3 мин'],['Тяга штанги в наклоне','4×6-8','2 мин'],['Жим гантелей сидя','3×8-10','90 с'],['Тяга верхнего блока','3×8-10','90 с'],['Сгибания на бицепс','2×10-12','60 с'],['Разгибания на трицепс','2×10-12','60 с']]},
+      {key:'LA', title:'Низ', ex:[['Присед со штангой','4×6-8','2-3 мин'],['Румынская тяга','3×8','2 мин'],['Жим ногами','3×10-12','90 с'],['Сгибания ног','3×12','60 с'],['Подъём на носки','3×15','60 с'],['Скручивания','3×15','45 с']]},
+      {key:'UB', title:'Всё тело', ex:[['Становая тяга','3×5','3 мин'],['Жим гантелей на наклонной','3×8-10','2 мин'],['Подтягивания или верхний блок','3×8','2 мин'],['Выпады с гантелями','3×10 на ногу','90 с'],['Планка','3×45 с','60 с']]}
+    ]},
+  ppl3: {name:'Жим / тяга / ноги', goals:['mass'], days:3, lvl:'средний', kf:.05, water:500,
+    about:'Каждый день своя группа: толкающие, тянущие, ноги. Больше подходов на мышцу за тренировку. Для тех, кто уверенно делает базу.',
+    sessions:[
+      {key:'P', title:'Жим', ex:[['Жим лёжа','4×6-8','2-3 мин'],['Жим гантелей на наклонной','3×8-10','2 мин'],['Жим гантелей сидя','3×8-10','90 с'],['Махи гантелями в стороны','3×12-15','60 с'],['Разгибания на трицепс','3×10-12','60 с']]},
+      {key:'T', title:'Тяга', ex:[['Тяга штанги в наклоне','4×6-8','2 мин'],['Подтягивания или верхний блок','3×8-10','2 мин'],['Тяга горизонтального блока','3×10','90 с'],['Тяга каната к лицу','3×15','60 с'],['Сгибания на бицепс','3×10-12','60 с']]},
+      {key:'N', title:'Ноги', ex:[['Присед со штангой','4×6-8','2-3 мин'],['Румынская тяга','3×8','2 мин'],['Жим ногами','3×10-12','90 с'],['Сгибания ног','3×12','60 с'],['Подъём на носки','3×15','60 с'],['Скручивания','3×15','45 с']]}
+    ]},
+  str3: {name:'Сила 5×5', goals:['mass'], days:3, lvl:'средний', kf:.045, water:400,
+    about:'Мало упражнений, тяжёлые веса, по 5 повторов, каждую неделю чуть больше вес. Хорошо растит силу и массу у худощавых.',
+    sessions:[
+      {key:'A', title:'5×5 A', ex:[['Присед со штангой','5×5','3 мин'],['Жим лёжа','5×5','3 мин'],['Тяга штанги в наклоне','5×5','3 мин'],['Планка','3×45 с','60 с']]},
+      {key:'B', title:'5×5 B', ex:[['Присед со штангой (на 10% легче)','5×5','3 мин'],['Жим штанги стоя','5×5','3 мин'],['Становая тяга','1×5','3 мин'],['Подтягивания','3×max','2 мин']]},
+      {key:'C', title:'5×5 C', ex:[['Фронтальный присед','3×5','3 мин'],['Жим лёжа узким хватом','3×5','3 мин'],['Тяга штанги в наклоне','3×8','2 мин'],['Румынская тяга','3×8','2 мин']]}
+    ]},
+  rel4: {name:'Рельеф: верх / низ / всё тело + кардио', goals:['recomp'], days:3, lvl:'средний', kf:.06, water:600,
+    about:'Повторов 10–15, отдых короче, в конце немного кардио. Мышцы растут, жир уходит медленно.',
+    sessions:[
+      {key:'U', title:'Рельеф: верх', ex:[['Жим гантелей на наклонной','4×10','90 с'],['Тяга верхнего блока','4×10-12','90 с'],['Жим гантелей сидя','3×12','60 с'],['Тяга горизонтального блока','3×12','60 с'],['Бицепс + трицепс суперсетом','3×12+12','60 с'],['Кардио: эллипс','10 мин','—']]},
+      {key:'L', title:'Рельеф: низ', ex:[['Присед со штангой','4×10','90 с'],['Румынская тяга','3×10-12','90 с'],['Выпады с гантелями','3×12 на ногу','60 с'],['Сгибания ног','3×12-15','60 с'],['Подъём на носки','3×15','45 с'],['Скручивания','3×15','45 с']]},
+      {key:'F', title:'Рельеф: всё тело', ex:[['Становая тяга','3×8','2 мин'],['Жим гантелей сидя','3×12','60 с'],['Тяга гантели одной рукой','3×12','60 с'],['Выпады назад','3×12 на ногу','60 с'],['Махи гантелью (свинг)','3×15','60 с'],['Кардио: дорожка в горку','15 мин','—']]}
+    ]},
+  ss3: {name:'Рельеф: суперсеты', goals:['recomp','cut'], days:3, lvl:'средний', kf:.06, water:600,
+    about:'Два упражнения подряд без отдыха, потом пауза. Тренировка плотнее, пульс выше, время то же.',
+    sessions:[
+      {key:'A', title:'Суперсеты A', ex:[['Жим лёжа + тяга штанги в наклоне','4×10+10','90 с'],['Жим гантелей сидя + подтягивания','3×10+8','90 с'],['Бицепс + трицепс','3×12+12','60 с'],['Планка','3×45 с','45 с']]},
+      {key:'B', title:'Суперсеты B', ex:[['Присед + скручивания','4×10+15','90 с'],['Румынская тяга + выпады','3×10+10','90 с'],['Жим ногами + подъём на носки','3×12+15','60 с'],['Кардио: гребля','10 мин','—']]},
+      {key:'C', title:'Суперсеты C', ex:[['Румынская тяга + жим гантелей на наклонной','3×10+10','90 с'],['Тяга верхнего блока + отжимания на брусьях','3×10+10','90 с'],['Выпады + махи гантелями в стороны','3×10+12','60 с'],['Кардио: велотренажёр','10 мин','—']]}
+    ]},
+  cut3: {name:'Сушка: силовая + кардио', goals:['cut'], days:3, lvl:'новичок', kf:.07, water:700,
+    about:'Силовые сохраняют мышцы, пока уходит жир. Повторов больше, отдых короче, в конце 15–20 минут кардио.',
+    sessions:[
+      {key:'A', title:'Сушка A', ex:[['Присед со штангой','3×10','90 с'],['Жим лёжа','3×10','90 с'],['Тяга верхнего блока','3×12','60 с'],['Выпады с гантелями','3×12 на ногу','60 с'],['Планка','3×45 с','45 с'],['Кардио: дорожка в горку','20 мин','—']]},
+      {key:'B', title:'Сушка B', ex:[['Румынская тяга','3×10','90 с'],['Жим гантелей на наклонной','3×10-12','60 с'],['Тяга горизонтального блока','3×12','60 с'],['Махи гантелью (свинг)','3×15','60 с'],['Скручивания','3×15','45 с'],['Кардио: интервалы на велотренажёре','15 мин (30 с быстро / 60 с спокойно)','—']]},
+      {key:'C', title:'Сушка C', ex:[['Жим ногами','3×12','90 с'],['Отжимания','3×12-15','60 с'],['Тяга гантели одной рукой','3×12','60 с'],['Ягодичный мост','3×15','60 с'],['Велосипед на пресс','3×20','45 с'],['Кардио: эллипс','20 мин','—']]}
+    ]},
+  circ3: {name:'Сушка: круговая', goals:['cut'], days:3, lvl:'новичок', kf:.07, water:700,
+    about:'Упражнения подряд по кругу, 4 круга, почти без отдыха. Сильно поднимает расход калорий, подходит, когда мало времени.',
+    sessions:[
+      {key:'K1', title:'Круговая A', ex:[['Присед с гантелями','4 круга × 15','без отдыха'],['Отжимания','4 круга × 12','без отдыха'],['Тяга гантелей в наклоне','4 круга × 12','без отдыха'],['Выпады на месте','4 круга × 10 на ногу','без отдыха'],['Махи гантелью (свинг)','4 круга × 15','без отдыха'],['Планка','4 круга × 30 с','2 мин после круга'],['Кардио: быстрая ходьба в горку','15 мин','—']]},
+      {key:'K2', title:'Круговая B', ex:[['Румынская тяга с гантелями','4 круга × 12','без отдыха'],['Жим гантелей стоя','4 круга × 12','без отдыха'],['Тяга верхнего блока','4 круга × 12','без отдыха'],['Зашагивания на скамью','4 круга × 10 на ногу','без отдыха'],['Берпи','4 круга × 10','без отдыха'],['Скручивания','4 круга × 15','2 мин после круга'],['Кардио: велотренажёр','15 мин','—']]},
+      {key:'K3', title:'Круговая C', ex:[['Присед с гантелью (гоблет)','4 круга × 15','без отдыха'],['Жим гантелей лёжа','4 круга × 12','без отдыха'],['Тяга горизонтального блока','4 круга × 12','без отдыха'],['Выпады назад','4 круга × 10 на ногу','без отдыха'],['Скакалка','4 круга × 60 с','без отдыха'],['Боковая планка','4 круга × 30 с на сторону','2 мин после круга'],['Кардио: эллипс','15 мин','—']]}
+    ]},
+  cut4: {name:'Сушка: силовая + интервалы', goals:['cut'], days:3, lvl:'средний', kf:.075, water:700,
+    about:'Силовая часть и 12–15 минут интервалов в конце каждой тренировки. Самый высокий расход, но и нагрузка больше, нужен хороший сон.',
+    sessions:[
+      {key:'U', title:'Интервалы: верх', ex:[['Жим лёжа','4×8-10','90 с'],['Тяга верхнего блока','4×10','90 с'],['Жим гантелей сидя','3×10-12','60 с'],['Тяга гантели одной рукой','3×12','60 с'],['Интервалы: велотренажёр','15 мин (30 с быстро / 60 с спокойно)','—']]},
+      {key:'L', title:'Интервалы: низ', ex:[['Присед со штангой','4×8-10','2 мин'],['Румынская тяга','3×10','90 с'],['Выпады с гантелями','3×12 на ногу','60 с'],['Махи гантелью (свинг)','3×15','60 с'],['Интервалы: дорожка','15 мин (1 мин бег / 1 мин шаг)','—']]},
+      {key:'F', title:'Интервалы: всё тело', ex:[['Становая тяга','3×8','2 мин'],['Жим гантелей на наклонной','3×10','90 с'],['Подтягивания или верхний блок','3×10','90 с'],['Зашагивания на скамью','3×10 на ногу','60 с'],['Интервалы: гребля','12 мин (40 с быстро / 20 с спокойно)','—']]}
+    ]},
+  keep3: {name:'Поддержание формы', goals:['keep'], days:3, lvl:'новичок', kf:.05, water:500,
+    about:'Средняя нагрузка, чтобы держать силу и форму без перегруза.',
+    sessions:[
+      {key:'A', title:'Форма A', ex:[['Присед с гантелью (гоблет)','3×10','90 с'],['Отжимания или жим лёжа','3×10','90 с'],['Тяга верхнего блока','3×10-12','90 с'],['Жим гантелей сидя','3×10','60 с'],['Планка','3×40 с','45 с']]},
+      {key:'B', title:'Форма B', ex:[['Румынская тяга с гантелями','3×10','90 с'],['Тяга гантели одной рукой','3×10','60 с'],['Выпады назад','3×10 на ногу','60 с'],['Отжимания на брусьях','3×8-10','90 с'],['Кардио спокойное','15 мин','—']]},
+      {key:'C', title:'Форма C', ex:[['Жим ногами','3×12','90 с'],['Жим гантелей на наклонной','3×10','90 с'],['Тяга горизонтального блока','3×12','60 с'],['Ягодичный мост','3×15','60 с'],['Скручивания','3×15','45 с']]}
+    ]},
+  home3: {name:'Дома без железа', goals:['keep','cut'], days:3, lvl:'новичок', kf:.045, water:400,
+    about:'Только свой вес, 30–40 минут. Для дней, когда в зал не попасть, или чтобы держать форму дома.',
+    sessions:[
+      {key:'A', title:'Дом A', ex:[['Приседания','4×20','60 с'],['Отжимания','4×max','60 с'],['Ягодичный мост','3×20','45 с'],['Обратные отжимания от стула','3×12-15','60 с'],['Планка','3×45 с','45 с']]},
+      {key:'B', title:'Дом B', ex:[['Выпады назад','4×12 на ногу','60 с'],['Отжимания с узкой постановкой','3×max','60 с'],['Тяга полотенца у двери','4×12','60 с'],['Берпи','3×10','60 с'],['Велосипед на пресс','3×20','45 с']]},
+      {key:'C', title:'Дом C', ex:[['Болгарские выпады со стула','3×10 на ногу','60 с'],['Отжимания с ногами на стуле','3×max','60 с'],['Супермен (лёжа на животе)','3×15','45 с'],['Ягодичный мост на одной ноге','3×12 на ногу','45 с'],['Боковая планка','3×30 с на сторону','30 с']]}
+    ]}
+};
+const GOAL_PROG = {mass:'fb3', recomp:'rel4', keep:'keep3', cut:'cut3'};
+const DAY_PRESET = {2:[2,5], 3:[1,3,5], 4:[1,2,4,5], 5:[1,2,3,4,5]};
+let goalAsk = false;
+const curProg = () => PROGRAMS[S.program && S.program.id] || null;
+function nextSession(prog){
+  prog = prog || curProg(); if (!prog) return null;
+  const n = prog.sessions.length;
+  for (let i = S.workouts.length - 1; i >= 0; i--) {
+    const w = S.workouts[i];
+    if (w.prog === S.program.id) { const idx = prog.sessions.findIndex(x => x.key === w.day); if (idx >= 0) return prog.sessions[(idx + 1) % n]; }
+  }
+  return prog.sessions[0];
+}
+function upcoming(count){
+  const prog = curProg(); if (!prog) return [];
+  const out = []; let idx = prog.sessions.indexOf(nextSession(prog)); let k = dayKey();
+  if (S.workouts.some(w => w.d === k)) k = addDays(k, 1);
+  for (let i = 0; i < 21 && out.length < count; i++, k = addDays(k, 1)) {
+    if (S.profile.trainDays.includes(dow(k))) { out.push({d:k, s:prog.sessions[idx % prog.sessions.length]}); idx++; }
+  }
+  return out;
+}
+let progOpen = false;
+function vProgram(){
+  const prog = curProg(), rec = GOAL_PROG[S.profile.goal];
+  if (!prog || progOpen) {
+    const mine = Object.keys(PROGRAMS).filter(id => PROGRAMS[id].goals.includes(S.profile.goal)).sort((a, b) => (b === rec) - (a === rec));
+    const other = Object.keys(PROGRAMS).filter(id => !mine.includes(id));
+    const card = id => { const p = PROGRAMS[id]; return `<div class="li" style="align-items:flex-start"><div class="grow">
+        <div class="row" style="gap:6px"><b>${esc(p.name)}</b>${id === rec ? '<span class="pill good">советую</span>' : ''}${S.program && S.program.id === id ? '<span class="pill water">сейчас</span>' : ''}</div>
+        <div class="small muted">${esc(p.lvl)} · ${p.goals.map(g => esc(GOALS[g])).join(', ')}</div>
+        <div class="small">${esc(p.about)}</div>
+        <details class="small"><summary class="muted">Упражнения</summary>${p.sessions.map(se => `<div><b>${esc(se.title)}:</b> ${se.ex.map(e => esc(e[0] + ' ' + e[1])).join(', ')}</div>`).join('')}</details></div>
+        <button class="b${id === rec ? ' primary' : ''}" onclick="pickProgram('${id}')">Выбрать</button></div>`; };
+    return `<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Выбери программу</h2>${prog ? '<button class="b ghost" onclick="progOpen=false;render()">Закрыть</button>' : ''}</div>
+      <div class="small muted">Под твою цель «${esc(GOALS[S.profile.goal])}». Если сомневаешься, бери ту, где «советую».</div>
+      <div class="list">${mine.map(card).join('')}</div>
+      <details><summary class="muted small">Программы для других целей (${other.length})</summary><div class="list">${other.map(card).join('')}</div></details></section>`;
+  }
+  const nx = nextSession(prog), up = upcoming(3);
+  const mism = !prog.goals.includes(S.profile.goal), dayMis = S.profile.trainDays.length !== prog.days && DAY_PRESET[prog.days];
+  return `<section class="card">
+    ${mism && goalAsk ? `<div class="note">Эта программа для цели «${esc(GOALS[prog.goals[0]])}», а у тебя стоит «${esc(GOALS[S.profile.goal])}». Поменять цель? Калории, белок и вода пересчитаются под неё.
+      <div class="row" style="margin-top:8px"><button class="b primary" onclick="setGoalFromProg()">Поменять цель</button><button class="b ghost" onclick="goalAsk=false;render()">Оставить как есть</button></div></div>` : ''}
+    ${dayMis ? `<div class="note">Программа рассчитана на ${prog.days} дня в неделю, а у тебя в настройках ${S.profile.trainDays.length}.
+      <div class="row" style="margin-top:8px"><button class="b" onclick="setProgDays()">Поставить ${DAY_PRESET[prog.days].map(d => DOW_RU[d]).join(', ')}</button></div></div>` : ''}
+    <div class="row" style="justify-content:space-between"><div><div class="label">Моя программа</div><b>${esc(prog.name)}</b></div><button class="b ghost" onclick="progOpen=true;render()">Сменить</button></div>
+    <div class="row small" style="gap:6px">${up.map(u => `<span class="pill${u.s === nx && u === up[0] ? '' : ' water'}">${esc(fmtDayW(u.d))}: ${esc(u.s.title)}</span>`).join('')}</div>
+    <div class="row actions"><button class="b primary" onclick="loadSession('${nx.key}')">Начать: ${esc(nx.title)}</button>
+      ${prog.sessions.filter(x => x !== nx).map(x => `<button class="b" onclick="loadSession('${x.key}')">${esc(x.title)}</button>`).join('')}</div>
+    <div class="small muted">Эти же тренировки уходят в Google Календарь по пятницам.</div>
+  </section>`;
+}
+window.pickProgram = id => {
+  const old = curProg();
+  const u = snap(), cOld = calc(S.profile);
+  S.program = {id, since: dayKey()}; progOpen = false;
+  goalAsk = !PROGRAMS[id].goals.includes(S.profile.goal);
+  logChange(old ? `Программа: ${old.name} → ${PROGRAMS[id].name}` : `Выбрана программа: ${PROGRAMS[id].name}`);
+  normDiff(cOld);
+  commit(); render(); window.scrollTo({top:0}); toast('Программа выбрана, нормы пересчитаны', u);
+};
+window.setGoalFromProg = () => {
+  const cOld = calc(S.profile), g = curProg().goals[0];
+  logChange(`Цель: ${GOALS[S.profile.goal]} → ${GOALS[g]}`);
+  S.profile.goal = g; goalAsk = false; normDiff(cOld); commit(); render(); toast('Цель поменял, нормы пересчитаны');
+};
+window.setProgDays = () => {
+  const cOld = calc(S.profile), d = DAY_PRESET[curProg().days];
+  logChange(`Дни тренировок: ${S.profile.trainDays.map(x => DOW_RU[x]).join(', ')} → ${d.map(x => DOW_RU[x]).join(', ')}`);
+  S.profile.trainDays = [...d]; normDiff(cOld); commit(); render();
+};
+window.loadSession = key => {
+  const prog = curProg(), se = prog.sessions.find(x => x.key === key);
+  W.items = W.items.filter(i => i.draftId || i.name.trim());
+  W.items.push(...se.ex.map(e => ({id:uid(), name:e[0], detail:e[1], done:false, fixed:true})));
+  W.prog = S.program.id; W.day = key; saveWip(); render(); toast(se.title + ' загружена');
+};
+let W = null; // текущая незаписанная тренировка
+function newWorkout(){
+  const open = S.drafts.filter(d => d.status === 'open' && !d.missedDay && d.from >= addDays(dayKey(), -21));
+  return {d: dayKey(), note:'', items: open.map(d => ({id:uid(), name:d.name, detail:d.detail, done:false, draftId:d.id, fixed:true}))};
+}
+function detTxt(i){ return [i.detail, i.kg ? String(i.kg).trim() + ' кг' : ''].filter(Boolean).join(', '); }
+function lastTime(name){
+  const n = (name || '').trim().toLowerCase(); if (!n) return null;
+  for (let i = S.workouts.length - 1; i >= 0; i--) { const it = S.workouts[i].items.find(x => x.name.toLowerCase() === n && x.done); if (it) return {d:S.workouts[i].d, detail:detTxt(it)}; }
+  return null;
+}
+function vWorkout(){
+  if (!W) { try { W = JSON.parse(localStorage.getItem('body-app-wip')) } catch(e){} }
+  if (!W) W = newWorkout();
+  const last = S.workouts[S.workouts.length - 1];
+  return `<div class="stack">
+  ${vProgram()}
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Запись тренировки${W.day && curProg() && curProg().sessions.find(x => x.key === W.day) ? ' · ' + esc(curProg().sessions.find(x => x.key === W.day).title) : ''}</h2>
+      <input id="wDate" type="date" value="${esc(W.d)}" style="width:auto"></div>
+    ${W.items.some(i => i.draftId) ? '<div class="note">Сверху стоят упражнения из черновика, которые ты пропустил раньше. Отметь, что доделал.</div>' : ''}
+    <div class="list" id="exList">${W.items.length ? W.items.map((it, i) => `<div class="li ex" data-i="${i}">
+        <div class="ctl"><label class="chk"><input type="checkbox" data-f="done"${it.done?' checked':''} aria-label="Сделал"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></label></div>
+        ${it.fixed ? `<div class="exname"><b>${esc(it.name)}</b>${it.detail ? `<span>${esc(it.detail)}</span>` : ''}</div>
+        <input class="det" data-f="kg" inputmode="decimal" value="${esc(it.kg || '')}" placeholder="Вес, кг (если был)" aria-label="Вес в килограммах">` : `<input data-f="name" value="${esc(it.name)}" placeholder="Упражнение">
+        <input class="det" data-f="detail" value="${esc(it.detail)}" placeholder="3×10, 40 кг">`}${(() => { const lt = lastTime(it.name); return lt ? `<div class="hint">Прошлый раз (${esc(fmtDay(lt.d))}): ${esc(lt.detail || 'без деталей')}</div>` : ''; })()}</div>`).join('') : '<div class="empty">Нажми «Начать» в программе выше или добавь упражнения сам.</div>'}</div>
+    <div class="row actions">
+      <button class="b" id="addEx">+ Упражнение</button>
+      ${last ? '<button class="b" id="repeatEx">Как в прошлый раз</button>' : ''}
+    </div>
+    <div class="small muted">Отдых между подходами</div><div class="rest">${[60,90,120].map(t => `<button class="b" onclick="startTimer(${t})">${t < 120 ? t + ' с' : '2 мин'}</button>`).join('')}</div>
+    <label class="f">Заметка<textarea id="wNote" rows="2" placeholder="Как прошло, самочувствие">${esc(W.note)}</textarea></label>
+    <div class="small muted">Что не отметишь галочкой, уйдёт в черновик, и в следующий раз появится здесь сверху.</div>
+    <div class="row"><button class="b primary" id="saveW">Записать тренировку</button>${W.items.length ? '<button class="b" id="allDone">Отметить все</button>' : ''}<button class="b ghost" id="resetW">Очистить</button></div>
+  </section>
+  <section class="card"><h2>Последние тренировки</h2>
+    ${S.workouts.length ? `<div class="list">${S.workouts.slice(-5).reverse().map(wo => { const d = wo.items.filter(i=>i.done).length; return `<div class="li"><div class="grow"><b>${esc(fmtDayW(wo.d))}</b><div class="small muted">${esc(wo.items.map(i=>i.name).join(', ') || 'без упражнений')}</div></div><span class="pill ${d===wo.items.length?'good':'warn'}">${d}/${wo.items.length}</span></div>`; }).join('')}</div>` : '<div class="empty">Ещё нет записей.</div>'}
+  </section></div>`;
+}
+function saveWip(){ try { localStorage.setItem('body-app-wip', JSON.stringify(W)); } catch(e){} }
+function bindWorkout(){
+  const list = $('#exList');
+  list.addEventListener('input', e => {
+    const row = e.target.closest('[data-i]'); if (!row) return;
+    const it = W.items[+row.dataset.i], f = e.target.dataset.f;
+    it[f] = f === 'done' ? e.target.checked : e.target.value; saveWip();
+    if (f === 'done' && e.target.checked && !RM) { row.classList.remove('tick'); void row.offsetWidth; row.classList.add('tick'); try { navigator.vibrate && navigator.vibrate(10); } catch(_){} }
+  });
+  list.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; W.items.splice(+b.dataset.del, 1); saveWip(); render(); });
+  $('#wDate').onchange = e => { W.d = e.target.value || dayKey(); saveWip(); };
+  $('#wNote').oninput = e => { W.note = e.target.value; saveWip(); };
+  $('#addEx').onclick = () => { W.items.push({id:uid(), name:'', detail:'', done:false}); saveWip(); render(); const ins = document.querySelectorAll('#exList [data-f="name"]'); ins[ins.length-1]?.focus(); };
+  const rep = $('#repeatEx'); if (rep) rep.onclick = () => { const last = S.workouts[S.workouts.length-1]; last.items.filter(i => !i.draftId).forEach(i => W.items.push({id:uid(), name:i.name, detail:i.detail, done:false, fixed:true})); saveWip(); render(); };
+  $('#resetW').onclick = () => { W = newWorkout(); saveWip(); render(); };
+  $('#saveW').onclick = saveWorkout;
+  const ad = $('#allDone'); if (ad) ad.onclick = () => {
+    const fresh = W.items.map((it, i) => it.done ? -1 : i).filter(i => i >= 0);
+    if (RM) { W.items.forEach(i => i.done = true); saveWip(); render(); return; }
+    fresh.forEach((i, n) => setTimeout(() => { const row = document.querySelector(`#exList [data-i="${i}"]`); if (!row) return; const cb = row.querySelector('[data-f="done"]'); cb.checked = true; W.items[i].done = true; row.classList.remove('tick'); void row.offsetWidth; row.classList.add('tick'); if (n === fresh.length - 1) saveWip(); }, n * 90));
+  };
+}
+function saveWorkout(){
+  const items = W.items.filter(i => i.name.trim());
+  if (!items.length) return toast('Добавь хотя бы одно упражнение');
+  const left = items.filter(i => !i.done).length, btn = $('#saveW');
+  if (left && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = `Записать, ${left} в черновик`; toast(`Не отмечено ${left}. Нажми ещё раз, если так и есть`); return; }
+  const u = snap();
+  const wo = {id:uid(), d:W.d, prog:W.prog, day:W.day, note:W.note.trim(), items:items.map(i => ({...i, name:i.name.trim(), detail:(i.detail||'').trim()}))};
+  let toDraft = 0, fixed = 0;
+  wo.items.forEach(i => {
+    const dr = i.draftId && S.drafts.find(d => d.id === i.draftId);
+    if (i.done && dr) { dr.status = 'done'; dr.doneTs = Date.now(); dr.doneIn = wo.d; fixed++; }
+    if (!i.done && !dr) { S.drafts.push({id:uid(), name:i.name, detail:i.detail, from:wo.d, status:'open', ts:Date.now()}); toDraft++; }
+  });
+  // закрыть пропущенную тренировку из черновика, если записали тренировку
+  const missed = S.drafts.find(d => d.status === 'open' && d.missedDay);
+  if (missed) { missed.status = 'done'; missed.doneTs = Date.now(); missed.doneIn = wo.d; fixed++; }
+  S.workouts.push(wo); S.workouts.sort((a,b) => a.d < b.d ? -1 : 1);
+  logChange(`Тренировка ${fmtDayW(wo.d)}: сделано ${wo.items.filter(i=>i.done).length} из ${wo.items.length}` + (toDraft ? `, в черновик ${toDraft}` : '') + (fixed ? `, отработано из черновика ${fixed}` : ''));
+  W = null; try { localStorage.removeItem('body-app-wip'); } catch(e){}
+  commit(); render(); toast(toDraft ? `Записал. ${toDraft} в черновик` : 'Тренировка записана', u);
+}
+
+/* ---------- Кардио ---------- */
+function vCardio(){
+  const k = dayKey(), a = act(k), sg = STEP_GOAL[S.profile.goal];
+  const days = [...Array(7)].map((_, i) => addDays(k, i - 6));
+  const maxS = Math.max(sg, ...days.map(d => act(d).steps));
+  const wk = days.map(act), tot = {km: wk.reduce((s, x) => s + x.km, 0), kcal: wk.reduce((s, x) => s + x.kcal, 0), min: wk.reduce((s, x) => s + x.min, 0)};
+  const list = (S.cardio || []).slice(-12).reverse();
+  return `<div class="stack">
+  <section class="card">
+    <h2>Шаги сегодня</h2>
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><span class="big">${num(a.steps)} <span class="unit">из ${num(sg)}</span></span><span class="small muted">${kmFmt(a.steps * (+S.profile.height||175) * 0.415 / 100000)} км</span></div>
+    <div class="bar"><i style="width:${Math.min(100, a.steps/sg*100)}%;background:var(--good)"></i></div>
+    <div class="row"><input id="stepsIn" type="number" inputmode="numeric" placeholder="Шаги из телефона" style="flex:1;min-width:140px"><button class="b primary" onclick="saveSteps()">Сохранить шаги</button></div>
+    <div class="small muted">Цель ${num(sg)} шагов под «${esc(GOALS[S.profile.goal])}». Вводи число из шагомера телефона, сама программа шаги считать не умеет.</div>
+  </section>
+  <section class="card">
+    <h2>Прогулка, пробежка, велосипед</h2>
+    <div class="row" id="ctype">${Object.entries(CTYPES).map(([id, t], i) => `<label class="row small" style="gap:4px"><input type="radio" name="ct" value="${id}"${i===1?' checked':''}>${t.n}</label>`).join('')}</div>
+    <div class="form">
+      <label class="f">Дистанция, км<input id="cKm" type="number" step="0.01" inputmode="decimal" placeholder="5"></label>
+      <label class="f">Время, мин<input id="cMin" type="number" inputmode="numeric" placeholder="30"></label>
+    </div>
+    <div class="grid" id="cPrev"></div>
+    <div><button class="b primary" onclick="saveCardio()">Записать</button></div>
+  </section>
+  <section class="card">
+    <h2>Неделя</h2>
+    <div class="days">${days.map((d, i) => { const st = wk[i].steps; return `<div class="d" title="${num(st)} шагов"><span>${st ? (st/1000).toLocaleString('ru-RU',{maximumFractionDigits:1}) + 'k' : ''}</span><div class="col" style="height:100%;background:var(--good-soft)"><i style="height:${Math.min(100, st/maxS*100)}%;background:var(--good)"></i></div><span>${DOW_RU[dow(d)]}</span></div>`; }).join('')}</div>
+    <div class="grid">
+      <div class="tile"><span class="label">Км за 7 дней</span><span class="big">${kmFmt(tot.km)}</span></div>
+      <div class="tile"><span class="label">Сожжено</span><span class="big">${num(tot.kcal)} <span class="unit">ккал</span></span></div>
+      <div class="tile"><span class="label">Кардио</span><span class="big">${num(tot.min)} <span class="unit">мин</span></span></div>
+    </div>
+  </section>
+  <section class="card"><h2>Последние записи</h2>
+    ${list.length ? `<div class="list">${list.map(e => { const r = cardioCalc(e); return `<div class="li"><div class="grow"><b>${esc(CTYPES[e.type].n)}</b> <span class="small muted">${esc(fmtDayW(e.d))}</span>
+      <div class="small">${r.km ? kmFmt(r.km) + ' км' : ''}${r.min ? ' · ' + r.min + ' мин' : ''}${r.pace ? ' · ' + fmtPace(r.pace) : ''}${r.speed ? ' · ' + r.speed.toLocaleString('ru-RU',{maximumFractionDigits:1}) + ' км/ч' : ''}</div></div>
+      <span class="pill good">${num(r.kcal)} ккал</span><button class="b ghost" onclick="delCardio('${e.id}')" aria-label="Удалить">✕</button></div>`; }).join('')}</div>` : '<div class="empty">Запиши первую прогулку или пробежку выше.</div>'}
+  </section></div>`;
+}
+function bindCardio(){
+  const upd = () => {
+    const type = (document.querySelector('#ctype input:checked') || {}).value || 'run';
+    const r = cardioCalc({type, km: +String($('#cKm').value).replace(',', '.'), min: +$('#cMin').value});
+    $('#cPrev').innerHTML = `<div class="tile"><span class="label">Темп</span><span class="big" style="font-size:calc(24px * var(--kd))">${r.pace ? fmtPace(r.pace).replace(' мин/км', '') + ' <span class="unit">мин/км</span>' : '—'}</span></div>
+      <div class="tile"><span class="label">Скорость</span><span class="big" style="font-size:calc(24px * var(--kd))">${r.speed ? r.speed.toLocaleString('ru-RU',{maximumFractionDigits:1}) + ' <span class="unit">км/ч</span>' : '—'}</span></div>
+      <div class="tile"><span class="label">Сожжёшь</span><span class="big" style="font-size:calc(24px * var(--kd))">${r.kcal ? num(r.kcal) + ' <span class="unit">ккал</span>' : '—'}</span></div>`;
+  };
+  ['#cKm', '#cMin'].forEach(id => $(id).addEventListener('input', upd));
+  $('#ctype').addEventListener('change', upd); upd();
+}
+window.saveSteps = () => {
+  const v = Math.round(+$('#stepsIn').value);
+  if (!(v >= 0 && v < 100000)) return toast('Введи число шагов');
+  const u = snap(); S.steps = S.steps || {}; S.steps[dayKey()] = v; commit(); render(); toast('Шаги сохранены', u);
+};
+window.saveCardio = () => {
+  const type = (document.querySelector('#ctype input:checked') || {}).value || 'run';
+  const km = +String($('#cKm').value).replace(',', '.') || 0, min = +$('#cMin').value || 0;
+  if (!km && !min) return toast('Укажи дистанцию или время');
+  const u = snap(), e = {id: uid(), d: dayKey(), type, km, min};
+  (S.cardio = S.cardio || []).push(e);
+  const r = cardioCalc(e);
+  logChange(`${CTYPES[type].n}: ${km ? kmFmt(km) + ' км' : ''}${min ? ' за ' + min + ' мин' : ''}, ${num(r.kcal)} ккал`);
+  commit(); render(); toast(`Записал, −${num(r.kcal)} ккал`, u);
+};
+window.delCardio = id => { const u = snap(); S.cardio = (S.cardio || []).filter(e => e.id !== id); commit(); render(); toast('Запись удалена', u); };
+
+/* ---------- Таймер отдыха ---------- */
+function setTimerVis(v){ $('#timer').hidden = !v; document.body.classList.toggle('timing', v); }
+let tEnd = 0, tInt = null;
+const fmtSec = x => Math.floor(x/60) + ':' + String(x%60).padStart(2,'0');
+function tick(){
+  const left = Math.max(0, Math.round((tEnd - Date.now())/1000));
+  $('#timerTxt').textContent = left ? fmtSec(left) : 'Подход!';
+  $('#timer').classList.toggle('done', !left);
+  if (!left) { clearInterval(tInt); tInt = null; try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e){} setTimeout(() => { if (!tInt) setTimerVis(false); }, 5000); }
+}
+window.startTimer = sec => { tEnd = Date.now() + sec*1000; setTimerVis(true); clearInterval(tInt); tInt = setInterval(tick, 250); tick(); };
+$('#timerAdd').onclick = () => { if (!tInt) return startTimer(30); tEnd += 30000; tick(); };
+$('#timerStop').onclick = () => { clearInterval(tInt); tInt = null; setTimerVis(false); };
+
+/* ---------- Черновик ---------- */
+function vDraft(){
+  const lim = addDays(dayKey(), -21);
+  const all = S.drafts.filter(d => d.status === 'open'), open = all.filter(d => d.from >= lim), old = all.filter(d => d.from < lim);
+  const done = S.drafts.filter(d => d.status === 'done').slice(-15).reverse();
+  return `<div class="stack">
+  <section class="card">
+    <h2>Нужно доделать</h2>
+    <div class="small muted">Сюда попадает всё, что ты пропустил. Упражнения сами появятся в следующей тренировке.</div>
+    ${open.length ? `<div class="list">${open.map(d => `<div class="li"><div class="grow"><b>${esc(d.name)}</b>${d.detail ? ` <span class="muted small">${esc(d.detail)}</span>` : ''}<div class="small muted">пропущено ${esc(fmtDay(d.from))}</div></div>
+      <button class="b" onclick="draftDone('${d.id}')">Сделал</button>
+      <button class="b ghost danger" onclick="draftDel(this,'${d.id}')">Удалить</button></div>`).join('')}</div>` : '<div class="empty"><span class="pill good">Долгов нет</span></div>'}
+  </section>
+  ${old.length ? `<section class="card"><h2>Давно висят (${old.length})</h2><div class="small muted">Пропущено больше трёх недель назад. Скорее всего, уже неактуально.</div>
+    <div class="small">${old.map(d => esc(d.name)).join(', ')}</div><div><button class="b" onclick="draftClearOld()">Убрать все старые</button></div></section>` : ''}
+  <section class="card">
+    <h2>Добавить вручную</h2>
+    <div class="form"><label class="f">Что пропустил<input id="dName" placeholder="Например, жим ногами"></label><label class="f">Подробности<input id="dDet" placeholder="3×12"></label></div>
+    <div><button class="b primary" onclick="draftAdd()">В черновик</button></div>
+  </section>
+  ${done.length ? `<section class="card"><h2>Уже отработано</h2><div class="list">${done.map(d => `<div class="li"><span class="pill good">готово</span><div class="grow small">${esc(d.name)} <span class="muted">${esc(d.detail||'')}</span></div><span class="small muted">${esc(fmtDay(d.doneIn || dayKey(new Date(d.doneTs))))}</span></div>`).join('')}</div></section>` : ''}
+  </div>`;
+}
+window.draftDone = id => { const u = snap(), d = S.drafts.find(x => x.id === id); d.status = 'done'; d.doneTs = Date.now(); d.doneIn = dayKey(); logChange(`Черновик: отработано «${d.name}»`); if (W) { W.items = W.items.filter(i => i.draftId !== id); saveWip(); } commit(); render(); toast('Отмечено как сделанное', u); };
+window.draftDel = (btn, id) => {
+  const u = snap(), d = S.drafts.find(x => x.id === id); d.status = 'deleted'; logChange(`Черновик: удалено «${d.name}»`);
+  if (W) { W.items = W.items.filter(i => i.draftId !== id); saveWip(); } commit(); render(); toast('Удалено из черновика', u);
+};
+window.draftClearOld = () => {
+  const u = snap(), lim = addDays(dayKey(), -21); let n = 0;
+  S.drafts.forEach(d => { if (d.status === 'open' && d.from < lim) { d.status = 'deleted'; n++; } });
+  if (n) logChange(`Черновик: убрано ${n} старых пунктов`);
+  commit(); render(); toast(`Убрано: ${n}`, u);
+};
+window.draftAdd = () => {
+  const n = $('#dName').value.trim(); if (!n) return toast('Напиши, что пропустил');
+  const d = {id:uid(), name:n, detail:$('#dDet').value.trim(), from:dayKey(), status:'open', ts:Date.now()};
+  S.drafts.push(d); logChange(`В черновик: «${n}»`);
+  if (W) { W.items.unshift({id:uid(), name:d.name, detail:d.detail, done:false, draftId:d.id, fixed:true}); saveWip(); }
+  commit(); render(); toast('Добавлено');
+};
+
+/* ---------- История ---------- */
+function weightChart(){
+  const pts = S.weights.slice(-60);
+  if (pts.length < 2) return '<div class="empty">График появится после двух записей веса (вкладка «План»).</div>';
+  const Wd = 600, H = 170, pl = 34, pr = 12, pt = 12, pb = 24;
+  const vals = pts.map(p => p.kg), mn = Math.floor(Math.min(...vals) - 0.5), mx = Math.ceil(Math.max(...vals) + 0.5);
+  const x = i => pl + i * (Wd - pl - pr) / (pts.length - 1), y = v => pt + (mx - v) * (H - pt - pb) / (mx - mn);
+  const ticks = [mn, (mn+mx)/2, mx];
+  const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
+  const lastP = pts[pts.length-1];
+  return `<div style="overflow-x:auto"><svg viewBox="0 0 ${Wd} ${H}" style="width:100%;min-width:300px;height:auto" role="img" aria-label="График веса">
+    ${ticks.map(t => `<line x1="${pl}" x2="${Wd-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${t.toLocaleString('ru-RU')}</text>`).join('')}
+    <polygon points="${x(0)},${H-pb} ${line} ${x(pts.length-1)},${H-pb}" fill="var(--accent-soft)" opacity=".7"/>
+    <polyline class="draw" pathLength="1" points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="${x(pts.length-1)}" cy="${y(lastP.kg)}" r="4.5" fill="var(--accent)"/>
+    <text x="${pl}" y="${H-6}">${esc(fmtDay(pts[0].d))}</text><text x="${Wd-pr}" y="${H-6}" text-anchor="end">${esc(fmtDay(lastP.d))}</text>
+  </svg></div>`;
+}
+function vHistory(){
+  const keys = new Set([...Object.keys(S.water).filter(k => S.water[k].length), ...S.workouts.map(w => w.d), ...S.weights.map(w => w.d), ...Object.keys(S.steps || {}).filter(k => S.steps[k]), ...(S.cardio || []).map(e => e.d)]);
+  const days = [...keys].sort().reverse().slice(0, 60);
+  const first = S.weights[0], last = S.weights[S.weights.length-1];
+  return `<div class="stack">
+  <section class="card"><h2>Вес</h2>
+    ${first && last && first !== last ? `<div class="small">С ${esc(fmtDay(first.d))}: <b>${first.kg} → ${last.kg} кг</b> (${last.kg - first.kg >= 0 ? '+' : ''}${(last.kg-first.kg).toLocaleString('ru-RU',{maximumFractionDigits:1})})</div>` : ''}
+    ${weightChart()}
+  </section>
+  <section class="card"><h2>По дням</h2>
+    ${days.length ? `<div class="timeline">${days.map(k => {
+      const wo = S.workouts.filter(w => w.d === k), wt = waterTotal(k), wn = waterNorm(k), we = S.weights.find(w => w.d === k);
+      return `<div class="day"><div class="row" style="justify-content:space-between"><b>${esc(fmtDayW(k))}</b><div class="row" style="gap:6px">
+          ${wt ? `<span class="pill water">${L(wt)} / ${L(wn)} л</span>` : ''}${we ? `<span class="pill">${we.kg} кг</span>` : ''}${(() => { const a = act(k); return a.steps || a.kcal ? `<span class="pill good">${a.steps ? num(a.steps) + ' шаг. · ' : ''}${num(a.kcal)} ккал</span>` : ''; })()}</div></div>
+        ${(S.cardio || []).filter(e => e.d === k).map(e => { const r = cardioCalc(e); return `<div class="small">${esc(CTYPES[e.type].n)}: ${r.km ? kmFmt(r.km) + ' км' : ''}${r.min ? ' · ' + r.min + ' мин' : ''}${r.pace ? ' · ' + fmtPace(r.pace) : ''}</div>`; }).join('')}
+        ${wo.map(w => `<div class="small">${w.items.map(i => `<span class="${i.done?'':'muted'}">${i.done?'✓':'○'} ${esc(i.name)}${detTxt(i)?` (${esc(detTxt(i))})`:''}</span>`).join('<br>')}${w.note ? `<div class="muted">«${esc(w.note)}»</div>` : ''}</div>`).join('')}
+      </div>`; }).join('')}</div>` : '<div class="empty">Здесь будет всё: вода, тренировки и вес по дням.</div>'}
+  </section></div>`;
+}
+
+/* ---------- Изменения ---------- */
+function vSettings(){
+  const p = S.profile, c = calc(p);
+  const ch = [...S.changes].reverse().slice(0, 300);
+  return `<div class="stack">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Настройки</h2><button class="b" onclick="closeSettings()">← Назад</button></div>
+  <section class="card"><h2>Тема</h2>
+    <div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button role="radio" aria-checked="${themePref === k}" onclick="setTheme('${k}')">${n}</button>`).join('')}</div>
+    <div class="small muted">Быстро переключить можно кнопкой с луной или солнцем вверху.</div>
+  </section>
+  <section class="card"><h2>Оформление</h2>
+    <div class="skins" role="radiogroup" aria-label="Оформление">${SKINS.map(skinCard).join('')}</div>
+    <div class="small muted">У каждого оформления есть светлый и тёмный вид, он берётся из пункта «Тема» выше. Шрифт выбирается отдельно.</div>
+  </section>
+  <section class="card"><h2>Шрифт</h2>
+    <div class="fonts" role="radiogroup" aria-label="Шрифт">${FONTS.map(([k, n, fam]) => `<button role="radio" aria-checked="${fontPref === k}" onclick="setFont('${k}')"><span class="smp" style="font-family:'${fam}',system-ui">Аа 2,5 л</span><span class="nm">${n}</span></button>`).join('')}</div>
+    <div class="small muted">Выбор запоминается на этом устройстве.</div>
+  </section>
+  <section class="card">
+    <h2>Мои данные</h2>
+    <div class="form">
+      <label class="f">Пол<select id="pSex"><option value="m"${p.sex==='m'?' selected':''}>Мужской</option><option value="f"${p.sex==='f'?' selected':''}>Женский</option></select></label>
+      <label class="f">Возраст<input id="pAge" type="number" value="${esc(p.age)}"></label>
+      <label class="f">Рост, см<input id="pHeight" type="number" value="${esc(p.height)}"></label>
+      <label class="f">Вес, кг<input id="pWeight" type="number" step="0.1" value="${esc(p.weight)}"></label>
+      <label class="f">Целевой вес, кг<input id="pTarget" type="number" step="0.5" value="${esc(p.target)}"></label>
+      <label class="f">Цель<select id="pGoal">${Object.entries(GOALS).map(([k,v]) => `<option value="${k}"${p.goal===k?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="f">Активность вне зала<select id="pAct">${Object.entries(ACT).map(([k,v]) => `<option value="${k}"${p.act===k?' selected':''}>${v}</option>`).join('')}</select></label>
+    </div>
+    <div class="f small muted">Дни тренировок</div>
+    <div class="row" id="pDays">${[1,2,3,4,5,6,0].map(d => `<label class="row small" style="gap:4px"><input type="checkbox" value="${d}"${p.trainDays.includes(d)?' checked':''}>${DOW_RU[d]}</label>`).join('')}</div>
+    <div><button class="b primary" onclick="saveProfile()">Сохранить и пересчитать</button></div>
+  </section>
+
+  <details class="card"><summary>Как это считается</summary>
+    <div class="small stack" style="gap:6px">
+      <div><b>Обмен веществ</b> по формуле Миффлина — Сан Жеора: 10 × вес + 6,25 × рост − 5 × возраст + 5 (для женщин −161). У тебя ${num(c.bmr)} ккал.</div>
+      <div><b>Расход за день</b>: обмен × ${c.factor.toLocaleString('ru-RU')} (активность и ${p.trainDays.length} тренировок в неделю) = ${num(c.tdee)} ккал.</div>
+      <div><b>Под цель</b>: набор +15%, сушка −18%, рельеф и поддержание без изменений.</div>
+      <div><b>Белок</b> 1,6–2,2 г на кг, <b>жиры</b> 0,8–1 г на кг, <b>углеводы</b> — всё остальное.</div>
+      <div><b>Вода</b>: 35 мл на кг веса, плюс 0,4–0,7 л в день тренировки (зависит от программы) и 10 мл на каждую минуту кардио.</div>
+      <div><b>Кардио</b>: ходьба ≈ 0,5 ккал на кг на км, бег ≈ 1 ккал на кг на км. Шаги сверх обычного дня тоже считаются.</div>
+      <div class="muted">Это средние цифры. Если 2–3 недели вес не растёт при наборе, добавь 200 ккал.</div>
+    </div>
+  </details>
+  <details class="card"><summary>Журнал изменений (${S.changes.length})</summary>
+    <div class="small muted">Каждое изменение данных, нормы, тренировок и черновика.</div>
+    ${ch.length ? `<div>${ch.map(c => `<div class="chg"><time>${esc(fmtTs(c.ts))}</time><div>${esc(c.text)}</div></div>`).join('')}</div>` : '<div class="empty">Пока ничего не менялось.</div>'}
+  </details>
+  <details class="card"><summary>Версии программы</summary>
+    ${APP_VERSIONS.map(v => `<div><h3>Версия ${esc(v.v)} · ${esc(fmtDay(v.date))}</h3><ul class="small" style="margin:0;padding-left:18px">${v.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
+  </details></div>`;
+}
+window.openSettings = () => { if (tab !== 'settings') prevTab = tab; tab = 'settings'; render(); window.scrollTo({top:0}); };
+window.closeSettings = () => { tab = prevTab === 'settings' ? 'plan' : prevTab; render(); window.scrollTo({top:0}); };
+$('#gear').onclick = () => tab === 'settings' ? closeSettings() : openSettings();
+
+/* ---------- start ---------- */
+loadLocal();
+if (!S.changes.length) { S.changes.push({ts: Date.now(), text:'Старт: 180 см, 56 кг, цель — набор массы до 68 кг, зал пн/ср/пт'}); }
+render();
+initCloud();
+</script>
+</body></html>

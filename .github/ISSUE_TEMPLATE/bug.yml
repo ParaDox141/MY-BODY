@@ -1,0 +1,26 @@
+name: Нашёл ошибку
+description: Что-то работает не так или неправильно считается
+title: "[Ошибка] "
+labels: ["ошибка"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что случилось
+      description: Что ты делал и что пошло не так
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Как должно было быть
+  - type: input
+    id: device
+    attributes:
+      label: Телефон или компьютер, браузер
+      placeholder: например, iPhone 13, Safari
+  - type: textarea
+    id: screen
+    attributes:
+      label: Скриншот
+      description: Перетащи сюда картинку, если есть

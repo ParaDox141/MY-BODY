@@ -1,0 +1,40 @@
+name: Совет или идея
+description: Предложи, что добавить, изменить или убрать в «Моё тело»
+title: "[Идея] "
+labels: ["идея"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: О какой части программы
+      options:
+        - План и нормы (калории, вода)
+        - Вода
+        - Кардио и шаги
+        - Зал и программы тренировок
+        - Черновик
+        - История и графики
+        - Оформление и удобство
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Что предлагаешь
+      description: Опиши идею своими словами. Можно коротко.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Зачем это нужно
+      description: Какую проблему решает или чем станет удобнее
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Это скорее
+      options:
+        - Добавить новое
+        - Изменить то, что есть
+        - Убрать лишнее
