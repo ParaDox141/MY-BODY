@@ -134,7 +134,7 @@ nav.tabs .ico{display:none}
 html{transition:background-color .3s}
 .gear[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .grid#cPrev{grid-template-columns:repeat(3,1fr)}
-.rest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rest{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rest .b{padding-inline:4px!important;white-space:nowrap}
 .sync span{white-space:nowrap}
 .ex .hint{grid-column:2/-1;font-size:calc(12.5px * var(--k));color:var(--muted);margin-top:-4px}
 .timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:7;background:var(--accent);color:var(--surface);border-radius:28px;padding:0 8px 0 20px;height:52px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:calc(18px * var(--k));font-variant-numeric:tabular-nums;box-shadow:0 6px 18px rgba(20,60,140,.3);white-space:nowrap}
@@ -353,6 +353,10 @@ button.b.glow{animation:glow 2.4s ease-in-out infinite}
 <script>
 const TZ = 'Asia/Almaty';
 const APP_VERSIONS = [
+  {v:'1.18', date:'2026-11-30', items:[
+    'Таймер отдыха подаёт сигнал: короткие писки на последних 3 секундах и мелодия в конце, вибрация, уведомление (если браузер разрешил)',
+    'Пока идёт таймер, экран не гаснет; добавлены 30 с и 3 мин'
+  ]},
   {v:'1.17', date:'2026-11-30', items:[
     '«Как делать» подробнее: анатомическая схема тела спереди и сзади, главные мышцы красным, помогающие светлее',
     'Добавлены предплечья, приводящие бедра и зубчатые мышцы',
@@ -1254,7 +1258,8 @@ function vWorkout(){
       <button class="b" id="addEx">+ Упражнение</button>
       ${last ? '<button class="b" id="repeatEx">Как в прошлый раз</button>' : ''}
     </div>
-    <div class="small muted">Отдых между подходами</div><div class="rest">${[60,90,120].map(t => `<button class="b" onclick="startTimer(${t})">${t < 120 ? t + ' с' : '2 мин'}</button>`).join('')}</div>
+    <div class="small muted">Отдых между подходами</div><div class="rest">${[30,60,90,120,180].map(t => `<button class="b" onclick="startTimer(${t})">${t < 120 ? t + ' с' : t/60 + ' мин'}</button>`).join('')}</div>
+    <div class="small muted">Когда отдых кончится, прозвучит сигнал и телефон завибрирует. Не выключай звук и держи программу открытой: экран не погаснет, пока идёт таймер.</div>
     <label class="f">Заметка<textarea id="wNote" rows="2" placeholder="Как прошло, самочувствие">${esc(W.note)}</textarea></label>
     <div class="small muted">Что не отметишь галочкой, уйдёт в черновик, и в следующий раз появится здесь сверху.</div>
     <div class="row"><button class="b primary" id="saveW">Записать тренировку</button>${W.items.length ? '<button class="b" id="allDone">Отметить все</button>' : ''}<button class="b ghost" id="resetW">Очистить</button></div>
@@ -1377,17 +1382,35 @@ window.delCardio = id => { const u = snap(); S.cardio = (S.cardio || []).filter(
 
 /* ---------- Таймер отдыха ---------- */
 function setTimerVis(v){ $('#timer').hidden = !v; document.body.classList.toggle('timing', v); }
-let tEnd = 0, tInt = null;
+let tEnd = 0, tInt = null, lastBeep = -1, wake = null, actx = null;
 const fmtSec = x => Math.floor(x/60) + ':' + String(x%60).padStart(2,'0');
+// Сигнал окончания отдыха: звук (Web Audio), вибрация, уведомление, удержание экрана
+function audio(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch(e){ actx = null; } return actx; }
+function tone(freq, at, dur, vol){ const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = freq;
+  const t = a.currentTime + at; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05); }
+const tickBeep = () => tone(880, 0, 0.12, 0.18);
+const doneChime = () => { [[660,0],[880,.18],[1100,.36],[880,.7],[1100,.88],[1320,1.06]].forEach(([f, at]) => tone(f, at, 0.28, 0.35)); };
+async function keepAwake(on){ try { if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } if (!on && wake) { await wake.release(); wake = null; } } catch(e){ wake = null; } }
+function askNotify(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch(e){} }
+function notifyDone(){
+  doneChime();
+  try { navigator.vibrate && navigator.vibrate([300,120,300,120,500]); } catch(e){}
+  try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('Отдых закончен', {body:'Пора делать следующий подход', tag:'rest-timer', renotify:true}); } catch(e){}
+  if (document.hidden) { const old = document.title; document.title = '⏰ Подход!'; const back = () => { document.title = old; document.removeEventListener('visibilitychange', back); }; document.addEventListener('visibilitychange', back); }
+  toast('Отдых закончен, пора подход');
+}
 function tick(){
   const left = Math.max(0, Math.round((tEnd - Date.now())/1000));
   $('#timerTxt').textContent = left ? fmtSec(left) : 'Подход!';
   $('#timer').classList.toggle('done', !left);
-  if (!left) { clearInterval(tInt); tInt = null; try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e){} setTimeout(() => { if (!tInt) setTimerVis(false); }, 5000); }
+  if (left && left <= 3 && left !== lastBeep) { lastBeep = left; tickBeep(); }
+  if (!left) { clearInterval(tInt); tInt = null; lastBeep = -1; notifyDone(); keepAwake(false); setTimeout(() => { if (!tInt) setTimerVis(false); }, 6000); }
 }
-window.startTimer = sec => { tEnd = Date.now() + sec*1000; setTimerVis(true); clearInterval(tInt); tInt = setInterval(tick, 250); tick(); };
-$('#timerAdd').onclick = () => { if (!tInt) return startTimer(30); tEnd += 30000; tick(); };
-$('#timerStop').onclick = () => { clearInterval(tInt); tInt = null; setTimerVis(false); };
+window.startTimer = sec => { audio(); askNotify(); keepAwake(true); lastBeep = -1; tEnd = Date.now() + sec*1000; setTimerVis(true); clearInterval(tInt); tInt = setInterval(tick, 250); tick(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && tInt) { tick(); if (!wake) keepAwake(true); } });
+$('#timerAdd').onclick = () => { if (!tInt) return startTimer(30); tEnd += 30000; lastBeep = -1; tick(); };
+$('#timerStop').onclick = () => { clearInterval(tInt); tInt = null; keepAwake(false); setTimerVis(false); };
 
 /* ---------- Черновик ---------- */
 function vDraft(){
