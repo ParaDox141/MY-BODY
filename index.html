@@ -1,5 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Моё тело</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eef6f1">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&family=Comfortaa:wght@400;500;700&family=Rubik:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Neucha&display=swap">
 <style>
@@ -353,6 +357,11 @@ button.b.glow{animation:glow 2.4s ease-in-out infinite}
 <script>
 const TZ = 'Asia/Almaty';
 const APP_VERSIONS = [
+  {v:'1.19', date:'2026-11-30', items:[
+    'Программу можно поставить на телефон как приложение: она работает без интернета',
+    'Готовится версия для Android: в приложении таймер отдыха присылает уведомление, даже если телефон заблокирован',
+    'В настройках появилась резервная копия: сохранить все данные в файл или текстом и загрузить обратно'
+  ]},
   {v:'1.18', date:'2026-11-30', items:[
     'Таймер отдыха подаёт сигнал: короткие писки на последних 3 секундах и мелодия в конце, вибрация, уведомление (если браузер разрешил)',
     'Пока идёт таймер, экран не гаснет; добавлены 30 с и 3 мин'
@@ -462,6 +471,9 @@ const DOW_RU = ['вс','пн','вт','ср','чт','пт','сб'];
 const GOALS = {mass:'Набор массы', recomp:'Рельеф (масса без жира)', keep:'Поддержание', cut:'Сушка / похудение'};
 const ACT = {low:'Сидячий день', mid:'Немного хожу', high:'Много на ногах'};
 
+// Android-приложение (Capacitor): плагины доступны через window.Capacitor.Plugins
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const PLUG = NATIVE ? (window.Capacitor.Plugins || {}) : {};
 const snap = () => JSON.stringify({S, W: typeof W === 'undefined' ? null : W});
 function toast(t, undo){
   const el = $('#toast'); el.textContent = t; el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
@@ -718,7 +730,7 @@ function applySkinIcons(){
 let skinPref = 'mint';
 try { skinPref = localStorage.getItem('body-app-skin') || 'mint'; } catch(e){}
 if (!SKINS.some(x => x.id === skinPref)) skinPref = 'mint';
-function applySkin(){ if (skinPref === 'mint') document.documentElement.removeAttribute('data-skin'); else document.documentElement.setAttribute('data-skin', skinPref); applySkinIcons(); }
+function applySkin(){ if (skinPref === 'mint') document.documentElement.removeAttribute('data-skin'); else document.documentElement.setAttribute('data-skin', skinPref); applySkinIcons(); syncChrome(); }
 function setSkin(k){ skinPref = k; try { localStorage.setItem('body-app-skin', k); } catch(e){} applySkin(); if (tab === 'settings') render(); }
 applySkin();
 function skinCard(sk){ const p = skinPal(sk, effTheme() === 'dark');
@@ -743,6 +755,7 @@ function applyTheme(){
   const t = effTheme(), ico = document.getElementById('themeIco');
   if (ico) ico.innerHTML = t === 'dark' ? ICO.light : ICO.dark;
   const btn = document.getElementById('themeBtn'); if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
+  syncChrome();
 }
 function setTheme(pref){ themePref = pref; try { localStorage.setItem('body-app-theme', pref); } catch(e){} applyTheme(); if (tab === 'settings') render(); }
 window.setTheme = setTheme; window.setFont = setFont; window.setSkin = setSkin;
@@ -1391,8 +1404,8 @@ function tone(freq, at, dur, vol){ const a = audio(); if (!a) return; const o = 
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05); }
 const tickBeep = () => tone(880, 0, 0.12, 0.18);
 const doneChime = () => { [[660,0],[880,.18],[1100,.36],[880,.7],[1100,.88],[1320,1.06]].forEach(([f, at]) => tone(f, at, 0.28, 0.35)); };
-async function keepAwake(on){ try { if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } if (!on && wake) { await wake.release(); wake = null; } } catch(e){ wake = null; } }
-function askNotify(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch(e){} }
+async function keepAwake(on){ if (NATIVE && PLUG.KeepAwake) { try { await (on ? PLUG.KeepAwake.keepAwake() : PLUG.KeepAwake.allowSleep()); } catch(e){} return; } try { if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } if (!on && wake) { await wake.release(); wake = null; } } catch(e){ wake = null; } }
+function askNotify(){ if (NATIVE) { nativeNotifyReady(); return; } try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch(e){} }
 function notifyDone(){
   doneChime();
   try { navigator.vibrate && navigator.vibrate([300,120,300,120,500]); } catch(e){}
@@ -1408,9 +1421,12 @@ function tick(){
   if (!left) { clearInterval(tInt); tInt = null; lastBeep = -1; notifyDone(); keepAwake(false); setTimeout(() => { if (!tInt) setTimerVis(false); }, 6000); }
 }
 window.startTimer = sec => { audio(); askNotify(); keepAwake(true); lastBeep = -1; tEnd = Date.now() + sec*1000; setTimerVis(true); clearInterval(tInt); tInt = setInterval(tick, 250); tick(); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && tInt) { tick(); if (!wake) keepAwake(true); } });
+document.addEventListener('visibilitychange', () => {
+  if (NATIVE) { if (document.hidden) nativeRestSchedule(); else nativeRestCancel(); }
+  if (!document.hidden && tInt) { tick(); if (!wake) keepAwake(true); }
+});
 $('#timerAdd').onclick = () => { if (!tInt) return startTimer(30); tEnd += 30000; lastBeep = -1; tick(); };
-$('#timerStop').onclick = () => { clearInterval(tInt); tInt = null; keepAwake(false); setTimerVis(false); };
+$('#timerStop').onclick = () => { clearInterval(tInt); tInt = null; nativeRestCancel(); keepAwake(false); setTimerVis(false); };
 
 /* ---------- Черновик ---------- */
 function vDraft(){
@@ -1498,6 +1514,7 @@ function vSettings(){
   const ch = [...S.changes].reverse().slice(0, 300);
   return `<div class="stack">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Настройки</h2><button class="b" onclick="closeSettings()">← Назад</button></div>
+${backupCard()}
   <section class="card"><h2>Тема</h2>
     <div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button role="radio" aria-checked="${themePref === k}" onclick="setTheme('${k}')">${n}</button>`).join('')}</div>
     <div class="small muted">Быстро переключить можно кнопкой с луной или солнцем вверху.</div>
@@ -1549,10 +1566,125 @@ window.openSettings = () => { if (tab !== 'settings') prevTab = tab; tab = 'sett
 window.closeSettings = () => { tab = prevTab === 'settings' ? 'plan' : prevTab; render(); window.scrollTo({top:0}); };
 $('#gear').onclick = () => tab === 'settings' ? closeSettings() : openSettings();
 
+/* ---------- Телефон: приложение Android и установка как PWA ---------- */
+// Цвет системных полос (статус-бар) под тему и оформление
+function syncChrome(){
+  try {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
+    const dark = typeof effTheme === 'function' && effTheme() === 'dark';
+    if (NATIVE && PLUG.SystemBars) PLUG.SystemBars.setStyle({style: dark ? 'DARK' : 'LIGHT'}).catch(() => {});
+  } catch(e){}
+}
+// Уведомление об окончании отдыха, когда приложение свёрнуто или экран погас
+const REST_ID = 7001;
+async function nativeNotifyReady(){
+  const LN = PLUG.LocalNotifications; if (!LN) return false;
+  try {
+    if (!nativeNotifyReady.ch) { nativeNotifyReady.ch = true; await LN.createChannel({id:'rest', name:'Таймер отдыха', description:'Сигнал, что отдых между подходами закончился', importance:5, visibility:1, vibration:true}).catch(() => {}); }
+    let st = await LN.checkPermissions();
+    if (st.display !== 'granted' && st.display !== 'denied') st = await LN.requestPermissions();
+    return st.display === 'granted';
+  } catch(e){ return false; }
+}
+function nativeRestSchedule(){
+  const LN = PLUG.LocalNotifications; if (!LN || !tInt || tEnd - Date.now() < 1500) return;
+  LN.schedule({notifications:[{id:REST_ID, title:'Отдых закончен', body:'Пора делать следующий подход', channelId:'rest', schedule:{at:new Date(tEnd), allowWhileIdle:true}}]}).catch(() => {});
+}
+function nativeRestCancel(){ const LN = PLUG.LocalNotifications; if (LN) LN.cancel({notifications:[{id:REST_ID}]}).catch(() => {}); }
+
+// Резервная копия: всё состояние и выбранное оформление
+function backupText(){ return JSON.stringify({app:'moe-telo', format:1, saved:new Date().toISOString(), prefs:{skin:skinPref, font:fontPref, theme:themePref}, state:S}); }
+window.exportBackup = async () => {
+  const name = 'moe-telo-' + dayKey() + '.json', text = backupText();
+  if (NATIVE && PLUG.Filesystem && PLUG.Share) {
+    try {
+      const r = await PLUG.Filesystem.writeFile({path:name, data:text, directory:'CACHE', encoding:'utf8'});
+      await PLUG.Share.share({title:'Резервная копия «Моё тело»', dialogTitle:'Куда сохранить копию', files:[r.uri]});
+      return;
+    } catch(e){ if (/cancel/i.test(String(e && e.message))) return; }
+  }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Файл ' + name + ' сохранён в «Загрузки»');
+  } catch(e){ copyBackup(); }
+};
+window.copyBackup = async () => {
+  const text = backupText();
+  try { await navigator.clipboard.writeText(text); toast('Копия скопирована. Вставь её туда, где хочешь сохранить'); }
+  catch(e){ const t = document.getElementById('bkText'); if (t) { t.hidden = false; t.value = text; t.focus(); t.select(); } toast('Скопируй текст из поля вручную'); }
+};
+function applyBackup(raw){
+  let d; try { d = JSON.parse(String(raw || '').trim()); } catch(e){ return toast('Это не похоже на резервную копию'); }
+  const st = d && d.state ? d.state : d;
+  if (!st || typeof st !== 'object' || !st.profile) return toast('Это не похоже на резервную копию');
+  const u = snap();
+  S = Object.assign(defaultState(), st);
+  const pr = d.prefs || {};
+  if (pr.skin) setSkin(pr.skin); if (pr.font) setFont(pr.font); if (pr.theme) setTheme(pr.theme);
+  logChange('Загружена резервная копия' + (d.saved ? ' от ' + fmtDay(String(d.saved).slice(0, 10)) : ''));
+  commit(); render(); window.scrollTo({top:0});
+  toast('Данные из копии загружены', u);
+}
+window.importBackupFile = inp => { const f = inp.files && inp.files[0]; inp.value = ''; if (f) f.text().then(applyBackup).catch(() => toast('Не удалось прочитать файл')); };
+window.importBackupPaste = () => { const t = document.getElementById('bkPaste'); if (t && t.value.trim()) applyBackup(t.value); else toast('Сначала вставь текст копии'); };
+
+// Установка как приложение из браузера (Chrome на Android)
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'settings') render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('Готово: «Моё тело» на главном экране'); if (tab === 'settings') render(); });
+window.installApp = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; if (tab === 'settings') render(); };
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
+
+function backupCard(){
+  const phone = NATIVE || isStandalone() ? '' : `<section class="card"><h2>На телефон</h2>
+    <div class="small muted">Программу можно поставить на главный экран как приложение. Тогда она открывается без браузера и работает без интернета.</div>
+    ${installEvt ? `<button class="b primary" style="align-self:flex-start" onclick="installApp()">Установить на телефон</button>`
+      : `<div class="small">В Chrome на Android: меню <b>⋮</b> → <b>«Добавить на главный экран»</b> или <b>«Установить приложение»</b>. На iPhone в Safari: <b>Поделиться</b> → <b>«На экран Домой»</b>.</div>`}
+  </section>`;
+  return phone + `<section class="card"><h2>Резервная копия</h2>
+    <div class="small muted">${NATIVE ? 'Все данные хранятся только в этом телефоне: если удалить приложение, они пропадут. Раз в неделю сохраняй копию, например в «Избранное» Telegram, на Google Диск или себе на почту.' : 'Копия нужна, чтобы перенести данные в приложение на телефоне или на другое устройство, а также на всякий случай.'}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="b primary" onclick="exportBackup()">Сохранить копию</button>
+      <button class="b" onclick="copyBackup()">Скопировать текстом</button>
+    </div>
+    <textarea id="bkText" hidden readonly rows="3" aria-label="Текст резервной копии"></textarea>
+    <details><summary class="small">Загрузить из копии</summary>
+      <div class="stack" style="gap:8px;margin-top:8px">
+        <div class="small muted">Данные на этом устройстве заменятся данными из копии. Сразу после загрузки это можно отменить.</div>
+        <button class="b" style="align-self:flex-start" onclick="document.getElementById('bkFile').click()">Выбрать файл копии</button>
+        <input type="file" id="bkFile" accept="application/json,.json,text/plain" hidden onchange="importBackupFile(this)">
+        <textarea id="bkPaste" rows="3" placeholder="…или вставь сюда скопированный текст" aria-label="Текст копии"></textarea>
+        <button class="b" style="align-self:flex-start" onclick="importBackupPaste()">Загрузить из текста</button>
+      </div>
+    </details>
+  </section>`;
+}
+
+function initPhone(){
+  syncChrome();
+  // Офлайн-кэш для версии в браузере (GitHub Pages)
+  if (!NATIVE && 'serviceWorker' in navigator && /^https:$/.test(location.protocol) && /github\.io$|^localhost$/.test(location.hostname)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  if (!NATIVE) return;
+  document.documentElement.classList.add('native');
+  // Кнопка «Назад» на Android: закрыть настройки, потом вернуться на «План», потом свернуть
+  if (PLUG.App) PLUG.App.addListener('backButton', () => {
+    const how = document.querySelector('details.how[open]');
+    if (tab === 'settings') return closeSettings();
+    if (how) { how.open = false; return; }
+    if (tab !== 'plan') return go('plan');
+    PLUG.App.minimizeApp();
+  });
+}
+
 /* ---------- start ---------- */
 loadLocal();
 if (!S.changes.length) { S.changes.push({ts: Date.now(), text:'Старт: 180 см, 56 кг, цель — набор массы до 68 кг, зал пн/ср/пт'}); }
 render();
 initCloud();
+initPhone();
 </script>
 </body></html>
