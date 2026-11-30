@@ -275,6 +275,37 @@ nav.tabs .ico *{transition:stroke-width .2s}
 /* Форма кнопок по оформлению */
 button.b,.fab,.timer{border-radius:var(--pill)}
 .skins .ics{display:flex;gap:8px}.skins .ics svg{width:22px;height:22px}
+
+/* Дни программы по кругу */
+.days3{display:flex;flex-direction:column;gap:8px}
+.dstep{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.dstep .dnum{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--surface);border:2px solid var(--line);color:var(--muted)}
+.dstep .dtxt{display:flex;flex-direction:column;min-width:0}
+.dstep.next{background:var(--tint);border-color:var(--btn)}
+.dstep.next .dnum{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.dstep.done{opacity:.75}.dstep.done .dnum{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+button.b.glow{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--btn) 45%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--btn) 0%,transparent),0 0 16px color-mix(in srgb,var(--btn) 55%,transparent)}}
+/* Как делать упражнение */
+.ex .how{grid-column:1 / -1}
+.how summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--accent);font-weight:700;padding:4px 0}
+.how summary::-webkit-details-marker{display:none}
+.how .chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.how[open] .chev{transform:rotate(90deg)}
+.how summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.howbody{display:grid;grid-template-columns:auto 1fr;gap:12px;margin-top:6px;padding:12px;border-radius:14px;background:var(--surface)}
+.how[open] .howbody{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.bodies{display:flex;gap:4px;align-self:start}
+.bodyfig{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bodyfig svg{width:52px;height:auto}
+.bodyfig figcaption{font-size:calc(11px * var(--k));color:var(--muted)}
+.howtxt{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:calc(14px * var(--k))}
+.howtxt ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.howtxt .label{display:block;margin-bottom:2px}
+.howtxt .mus .pill{margin:2px 2px 0 0;white-space:normal}
+.howtxt .err{background:var(--warn-soft);border-radius:10px;padding:8px 10px}
+@media (max-width:420px){.howbody{grid-template-columns:1fr}.bodies{justify-content:center;gap:16px}.bodyfig svg{width:72px}}
+@media (prefers-reduced-motion:reduce){button.b.glow{animation:none}.how[open] .howbody{animation:none}.how .chev{transition:none}}
 </style>
 
 <div class="wrap">
@@ -304,6 +335,10 @@ button.b,.fab,.timer{border-radius:var(--pill)}
 <script>
 const TZ = 'Asia/Almaty';
 const APP_VERSIONS = [
+  {v:'1.16', date:'2026-11-30', items:[
+    'В «Зале» дни программы списком: у каждого своя кнопка «Начать», следующий день подсвечен, сделанные отмечены',
+    'У каждого упражнения стрелка «Как делать»: шаги техники, суставы, какие мышцы работают на схеме тела и частая ошибка'
+  ]},
   {v:'1.15', date:'2026-11-29', items:[
     'Новое оформление «Стандарт»: светло-синее, с прежними значками вкладок',
     'У «Мяты» свои значки: росток, чашка, ветер, сердце, лист, веточка'
@@ -1041,8 +1076,10 @@ function vProgram(){
       <div class="row" style="margin-top:8px"><button class="b" onclick="setProgDays()">Поставить ${DAY_PRESET[prog.days].map(d => DOW_RU[d]).join(', ')}</button></div></div>` : ''}
     <div class="row" style="justify-content:space-between"><div><div class="label">Моя программа</div><b>${esc(prog.name)}</b></div><button class="b ghost" onclick="progOpen=true;render()">Сменить</button></div>
     <div class="row small" style="gap:6px">${up.map(u => `<span class="pill${u.s === nx && u === up[0] ? '' : ' water'}">${esc(fmtDayW(u.d))}: ${esc(u.s.title)}</span>`).join('')}</div>
-    <div class="row actions"><button class="b primary" onclick="loadSession('${nx.key}')">Начать: ${esc(nx.title)}</button>
-      ${prog.sessions.filter(x => x !== nx).map(x => `<button class="b" onclick="loadSession('${x.key}')">${esc(x.title)}</button>`).join('')}</div>
+    <div class="days3" role="list">${prog.sessions.map((x, i) => { const ni = prog.sessions.indexOf(nx), st = i < ni ? 'done' : i === ni ? 'next' : 'later';
+      return `<div class="dstep ${st}" role="listitem"><div class="dnum">${st === 'done' ? '✓' : i + 1}</div><div class="dtxt"><span class="label">День ${i + 1}${st === 'next' ? ' · следующая' : st === 'done' ? ' · сделано' : ''}</span><b>${esc(x.title)}</b></div>
+        <button class="b${st === 'next' ? ' primary glow' : ''}" onclick="loadSession('${x.key}')">Начать</button></div>`; }).join('')}</div>
+    <div class="small muted">Дни идут по кругу: после записи тренировки подсветка переходит на следующий день. Начать можно любой день, если хочется поменять порядок.</div>
     <div class="small muted">Эти же тренировки уходят в Google Календарь по пятницам.</div>
   </section>`;
 }
@@ -1076,6 +1113,78 @@ function newWorkout(){
   const open = S.drafts.filter(d => d.status === 'open' && !d.missedDay && d.from >= addDays(dayKey(), -21));
   return {d: dayKey(), note:'', items: open.map(d => ({id:uid(), name:d.name, detail:d.detail, done:false, draftId:d.id, fixed:true}))};
 }
+
+// Справка по технике: шаги, суставы, мышцы (коды для схемы тела), частая ошибка
+const MUS = {ch:'грудные', de:'дельты (плечи)', bi:'бицепс', tr:'трицепс', ab:'пресс', ob:'косые мышцы живота', la:'широчайшие спины', tp:'трапеции и ромбовидные', lb:'разгибатели спины', gl:'ягодичные', qu:'квадрицепс', ha:'бицепс бедра', ca:'икроножные'};
+const EXI = {
+ squat:{h:['Штанга на верху спины, ноги чуть шире плеч, носки слегка врозь.','Вдохни, напряги пресс и садись, отводя таз назад. Колени идут по линии носков.','Опустись до параллели бедра с полом или чуть ниже, спина прямая.','Вставай, толкая пол всей стопой, выдох в конце.'], j:'колени, тазобедренные, голеностопы', m:['qu','gl'], s:['ha','lb','ab'], e:'Колени заваливаются внутрь, пятки отрываются от пола.'},
+ front:{h:['Штанга лежит на передних дельтах, локти высоко.','Садись вертикально, держа локти поднятыми.','Опустись до параллели, корпус почти прямой.','Вставай, не роняя локти.'], j:'колени, тазобедренные, голеностопы, запястья', m:['qu'], s:['gl','ab','tp'], e:'Локти опускаются, штанга скатывается вперёд.'},
+ goblet:{h:['Держи гантель у груди двумя руками, ноги на ширине плеч.','Садись между коленями, корпус прямо, локти внутри колен.','Опустись как можно ниже без округления спины.','Вставай через пятки.'], j:'колени, тазобедренные, голеностопы', m:['qu','gl'], s:['ab','ha'], e:'Спина круглится внизу, вес уходит на носки.'},
+ bwsquat:{h:['Ноги на ширине плеч, руки вперёд для баланса.','Таз назад и вниз, колени по линии носков.','Опустись до параллели.','Вставай, сжимая ягодицы вверху.'], j:'колени, тазобедренные, голеностопы', m:['qu','gl'], s:['ha','ab'], e:'Колени уходят далеко вперёд, пятки отрываются.'},
+ bench:{h:['Ляг, сведи лопатки, ноги твёрдо на полу.','Хват чуть шире плеч, сними штангу на прямые руки.','Опусти штангу к низу груди, локти под углом около 45° к корпусу.','Выжми вверх, не отрывая таз.'], j:'плечевые, локтевые', m:['ch'], s:['tr','de'], e:'Таз отрывается от скамьи, локти разведены под 90°.'},
+ cgbench:{h:['Хват на ширине плеч или чуть уже.','Локти идут вдоль корпуса.','Опусти штангу к низу груди.','Выжми, делая упор на трицепс.'], j:'локтевые, плечевые', m:['tr'], s:['ch','de'], e:'Слишком узкий хват перегружает запястья.'},
+ dbbench:{h:['Ляг на скамью, гантели у груди, лопатки сведены.','Выжми гантели вверх, слегка сводя их.','Медленно опусти до уровня груди.','Наклонная скамья смещает работу на верх груди.'], j:'плечевые, локтевые', m:['ch'], s:['de','tr'], e:'Гантели опускаются слишком быстро и низко.'},
+ legpress:{h:['Сядь, поясница прижата к спинке, стопы на ширине плеч.','Сними упоры и опусти платформу до угла 90° в коленях.','Выжми платформу, не выпрямляя колени до щелчка.'], j:'колени, тазобедренные', m:['qu','gl'], s:['ha'], e:'Поясница отрывается от спинки внизу.'},
+ ohp:{h:['Стань или сядь прямо, пресс напряжён.','Вес у плеч, локти чуть впереди.','Выжми вверх над головой, голову слегка вперёд в конце.','Опусти под контролем к плечам.'], j:'плечевые, локтевые', m:['de'], s:['tr','tp','ab'], e:'Прогиб в пояснице, жим корпусом.'},
+ dips:{h:['Упор на брусьях, руки прямые.','Чуть наклонись вперёд для груди или держись прямо для трицепса.','Опустись до угла 90° в локтях.','Выжми себя вверх.'], j:'плечевые, локтевые', m:['ch','tr'], s:['de'], e:'Слишком глубоко опускаться, плечи уходят вперёд.'},
+ benchdip:{h:['Ладони на край стула за спиной, ноги вперёд.','Опустись, сгибая локти назад.','До угла 90° в локтях.','Выжми вверх.'], j:'локтевые, плечевые', m:['tr'], s:['ch','de'], e:'Локти разъезжаются в стороны.'},
+ pushup:{h:['Упор лёжа, ладони чуть шире плеч, тело прямой линией.','Опустись грудью почти к полу, локти около 45°.','Выжми себя вверх, пресс напряжён.'], j:'плечевые, локтевые, запястья', m:['ch','tr'], s:['de','ab'], e:'Провисает поясница или таз задран.'},
+ narrowpush:{h:['Ладони под плечами или уже.','Локти идут вдоль корпуса.','Опустись и выжми.'], j:'локтевые, плечевые, запястья', m:['tr'], s:['ch','de','ab'], e:'Локти разводятся в стороны.'},
+ declinepush:{h:['Ноги на стуле, руки на полу.','Тело прямой линией.','Опустись и выжми, нагрузка смещается на верх груди и плечи.'], j:'плечевые, локтевые, запястья', m:['ch','de'], s:['tr','ab'], e:'Провисание в пояснице.'},
+ dl:{h:['Штанга над серединой стопы, хват чуть шире ног.','Таз ниже плеч, спина прямая, грудь вперёд.','Подними штангу, разгибая колени и таз одновременно, штанга скользит по ногам.','Наверху выпрямись без прогиба назад, опусти тем же путём.'], j:'тазобедренные, колени, позвоночник', m:['gl','ha','lb'], s:['qu','tp','la','ab'], e:'Круглая спина, штанга уходит от ног.'},
+ rdl:{h:['Стань прямо, вес в руках, колени чуть согнуты.','Отводи таз назад, вес скользит по бёдрам.','Опусти до середины голени или пока спина прямая.','Вернись, сжимая ягодицы.'], j:'тазобедренные', m:['ha','gl'], s:['lb'], e:'Округляется спина или ты приседаешь вместо наклона.'},
+ pulldown:{h:['Сядь или повисни, хват чуть шире плеч.','Опусти плечи вниз, затем тяни локти к бокам.','Перекладина к верху груди или подбородок над перекладиной.','Медленно вернись в исходное.'], j:'плечевые, локтевые', m:['la'], s:['bi','tp','de'], e:'Тянуть за голову или раскачиваться корпусом.'},
+ cablerow:{h:['Сядь, спина прямо, колени слегка согнуты.','Тяни рукоять к животу, сводя лопатки.','Вернись, вытягивая руки, но не горбясь.'], j:'плечевые, локтевые', m:['la','tp'], s:['bi','de'], e:'Раскачивание корпусом взад-вперёд.'},
+ bbrow:{h:['Наклонись примерно на 45°, спина прямая, колени согнуты.','Хват чуть шире плеч.','Тяни штангу к низу живота, сводя лопатки.','Опусти под контролем.'], j:'плечевые, локтевые', m:['la','tp'], s:['bi','lb','de'], e:'Округлённая спина, рывки корпусом.'},
+ dbrow:{h:['Упрись рукой и коленом в скамью или наклонись, спина ровно.','Тяни гантель к поясу, локоть вдоль корпуса.','Сведи лопатку и медленно опусти.'], j:'плечевые, локтевые', m:['la'], s:['tp','bi','de'], e:'Поворачивать корпус, чтобы поднять вес.'},
+ towel:{h:['Зажми полотенце в двери, возьмись за концы.','Отклонись назад на прямых руках.','Подтяни себя к двери, сводя лопатки.','Медленно вернись.'], j:'плечевые, локтевые', m:['la','tp'], s:['bi'], e:'Провисание таза, рывки.'},
+ facepull:{h:['Канат на уровне лица, хват сверху.','Тяни к лицу, разводя концы каната и локти в стороны.','Задержись, сводя лопатки, и вернись.'], j:'плечевые', m:['de','tp'], s:['bi'], e:'Слишком большой вес, тяга корпусом.'},
+ swing:{h:['Ноги шире плеч, гантель двумя руками между ног.','Отведи таз назад, гантель уходит между ног.','Резко выпрями таз, гантель взлетает до уровня груди за счёт ягодиц.','Руки только держат вес, не поднимают его.'], j:'тазобедренные', m:['gl','ha'], s:['lb','ab','de'], e:'Поднимать вес руками или приседать.'},
+ lateral:{h:['Стань прямо, гантели по бокам, локти чуть согнуты.','Подними руки в стороны до уровня плеч.','Медленно опусти.'], j:'плечевые', m:['de'], s:['tp'], e:'Махать корпусом и поднимать плечи к ушам.'},
+ calf:{h:['Стань носками на край ступеньки.','Опусти пятки вниз до растяжения.','Поднимись на носки как можно выше, задержись на секунду.'], j:'голеностопы', m:['ca'], s:[], e:'Пружинить без полной амплитуды.'},
+ legcurl:{h:['Ляг или сядь в тренажёр, валик над пятками.','Согни ноги, подтягивая пятки к ягодицам.','Медленно разогни.'], j:'колени', m:['ha'], s:['ca'], e:'Отрывать таз от скамьи.'},
+ curl:{h:['Стань прямо, локти прижаты к бокам.','Согни руки, поднимая вес к плечам.','Медленно опусти до почти прямых рук.'], j:'локтевые', m:['bi'], s:[], e:'Раскачиваться корпусом и уводить локти вперёд.'},
+ triext:{h:['Локти неподвижны и смотрят вперёд или вниз.','Разогни руки до прямых.','Медленно согни обратно.'], j:'локтевые', m:['tr'], s:[], e:'Локти гуляют и разъезжаются.'},
+ plank:{h:['Упор на предплечьях, локти под плечами.','Тело прямой линией от головы до пяток.','Напряги пресс и ягодицы, дыши ровно.'], j:'статика: плечевые, позвоночник', m:['ab'], s:['ob','gl','de'], e:'Провисает поясница или таз задран вверх.'},
+ sideplank:{h:['Ляг на бок, упор на предплечье под плечом.','Подними таз, тело в одну линию.','Держи, не заваливаясь вперёд.'], j:'статика: плечевые, позвоночник', m:['ob'], s:['ab','gl','de'], e:'Таз опускается к полу.'},
+ crunch:{h:['Ляг, колени согнуты, руки у висков.','Скрути корпус, отрывая лопатки от пола.','Медленно вернись, поясница прижата.'], j:'позвоночник', m:['ab'], s:['ob'], e:'Тянуть голову руками.'},
+ bicycle:{h:['Ляг, руки у висков, ноги подняты.','Тянись локтем к противоположному колену, вторая нога выпрямляется.','Чередуй стороны без рывков.'], j:'позвоночник, тазобедренные', m:['ab','ob'], s:[], e:'Слишком быстро и с рывками шеей.'},
+ bridge:{h:['Ляг на спину, стопы у ягодиц.','Подними таз, сжимая ягодицы, до прямой линии от колен до плеч.','Задержись и опусти.'], j:'тазобедренные', m:['gl'], s:['ha','ab'], e:'Прогибаться в пояснице вместо работы ягодиц.'},
+ bridge1:{h:['Ляг на спину, одна стопа на полу, вторая нога выпрямлена.','Подними таз опорной ногой.','Таз не перекашивается, опусти под контролем.'], j:'тазобедренные', m:['gl'], s:['ha','ab'], e:'Таз заваливается в сторону.'},
+ lunge:{h:['Стань прямо, вес в руках или без него.','Шагни вперёд или назад, опустись до угла 90° в обоих коленях.','Колено передней ноги над стопой.','Оттолкнись и вернись.'], j:'колени, тазобедренные, голеностопы', m:['qu','gl'], s:['ha','ca','ab'], e:'Колено уходит внутрь или далеко за носок.'},
+ bulg:{h:['Задняя нога носком на стуле, передняя впереди.','Опустись вертикально вниз до угла 90°.','Вставай через пятку передней ноги.'], j:'колени, тазобедренные', m:['qu','gl'], s:['ha','ab'], e:'Слишком короткий шаг, колено далеко за носком.'},
+ stepup:{h:['Стань перед скамьёй, одна стопа целиком на ней.','Поднимись, толкая через пятку верхней ноги.','Медленно опустись той же ногой.'], j:'колени, тазобедренные', m:['qu','gl'], s:['ha','ca'], e:'Отталкиваться нижней ногой.'},
+ burpee:{h:['Присядь, руки на пол.','Прыжком в упор лёжа, отожмись по желанию.','Прыжком ноги к рукам.','Выпрыгни вверх.'], j:'всё тело', m:['qu','ch','gl'], s:['ab','de','tr','ca'], e:'Провисание поясницы в упоре.'},
+ rope:{h:['Локти у боков, вращай кистями.','Прыгай невысоко на носках.','Дыши ровно, держи темп.'], j:'голеностопы, колени', m:['ca'], s:['qu','de'], e:'Высокие прыжки и приземление на пятки.'},
+ superman:{h:['Ляг на живот, руки вперёд.','Одновременно подними руки и ноги.','Задержись 2 секунды и опусти.'], j:'позвоночник', m:['lb'], s:['gl','tp'], e:'Резкие рывки и запрокидывание головы.'},
+ cardio:{h:['Начни 3–5 минут спокойно.','Держи темп, при котором можно говорить фразами.','Последние минуты сбавь темп.'], j:'колени, тазобедренные, голеностопы', m:['qu','ca'], s:['gl','ha'], e:'Начинать слишком быстро и выдыхаться.'},
+ rowerg:{h:['Сначала толчок ногами, потом корпус назад, потом руки к животу.','Обратно в обратном порядке: руки, корпус, ноги.','Спина прямая весь гребок.'], j:'колени, тазобедренные, плечевые', m:['qu','la'], s:['gl','ha','bi','tp'], e:'Тянуть руками раньше, чем отработали ноги.'},
+ interval:{h:['Разминка 5 минут.','Чередуй: 30 секунд очень быстро, 60–90 секунд спокойно.','Повтори 6–10 раз, затем 5 минут заминки.'], j:'колени, тазобедренные, голеностопы', m:['qu','gl'], s:['ha','ca'], e:'Пропускать разминку.'}
+};
+const EXI_RULES = [[/болгарск/,'bulg'],[/зашагив/,'stepup'],[/выпад/,'lunge'],[/фронтальн/,'front'],[/гоблет|присед с гантел/,'goblet'],[/^приседания/,'bwsquat'],[/присед/,'squat'],[/узким хватом/,'cgbench'],[/обратные отжим/,'benchdip'],[/брусь/,'dips'],[/отжимания с ногами/,'declinepush'],[/отжимания с узк/,'narrowpush'],[/отжимания или жим|жим лёжа/,'bench'],[/жим гантелей (на наклонн|лёжа)/,'dbbench'],[/жим ногами/,'legpress'],[/жим штанги стоя|жим гантелей/,'ohp'],[/отжиман/,'pushup'],[/становая/,'dl'],[/румынск/,'rdl'],[/тяга верхнего|верхний блок|подтягив/,'pulldown'],[/горизонтальн/,'cablerow'],[/каната к лицу/,'facepull'],[/полотенц/,'towel'],[/тяга штанги в наклоне/,'bbrow'],[/тяга гантел/,'dbrow'],[/свинг|махи гантелью/,'swing'],[/махи/,'lateral'],[/носки/,'calf'],[/сгибания ног/,'legcurl'],[/бицепс|сгибания на/,'curl'],[/трицепс|разгибан/,'triext'],[/боковая планка/,'sideplank'],[/планк/,'plank'],[/велосипед на пресс/,'bicycle'],[/скручиван/,'crunch'],[/мост на одной/,'bridge1'],[/мост/,'bridge'],[/берпи/,'burpee'],[/скакалк/,'rope'],[/супермен/,'superman'],[/интервал/,'interval'],[/гребл/,'rowerg'],[/кардио/,'cardio']];
+function exGuides(name){
+  const out = [], seen = new Set();
+  String(name || '').toLowerCase().split(/\s\+\s/).forEach(part => { const r = EXI_RULES.find(([re]) => re.test(part.trim())); if (r && !seen.has(r[1])) { seen.add(r[1]); out.push(EXI[r[1]]); } });
+  return out;
+}
+const BODY_FRONT = [['de','ellipse',15,27,5,5],['de','ellipse',45,27,5,5],['ch','ellipse',23.5,33,6.5,5],['ch','ellipse',36.5,33,6.5,5],['bi','ellipse',12,41,3.5,7],['bi','ellipse',48,41,3.5,7],['ab','rect',25,39,10,22],['ob','ellipse',21,50,3,8],['ob','ellipse',39,50,3,8],['qu','ellipse',24,84,5,13],['qu','ellipse',36,84,5,13],['ca','ellipse',24,110,3.5,9],['ca','ellipse',36,110,3.5,9]];
+const BODY_BACK = [['tp','ellipse',30,23,10,4.5],['de','ellipse',15,27,5,5],['de','ellipse',45,27,5,5],['tr','ellipse',12,41,3.5,7],['tr','ellipse',48,41,3.5,7],['la','ellipse',22.5,42,6,10],['la','ellipse',37.5,42,6,10],['lb','rect',26,53,8,10],['gl','ellipse',24,68,6,6],['gl','ellipse',36,68,6,6],['ha','ellipse',24,86,5,12],['ha','ellipse',36,86,5,12],['ca','ellipse',24,110,3.5,9],['ca','ellipse',36,110,3.5,9]];
+function bodySvg(parts, main, help, label){
+  const fill = k => main.includes(k) ? 'var(--accent)' : help.includes(k) ? 'color-mix(in srgb,var(--accent) 40%,var(--surface))' : 'var(--line)';
+  const sh = ([k, t, x, y, a, b]) => t === 'rect' ? `<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="3" fill="${fill(k)}"/>` : `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${fill(k)}"/>`;
+  return `<figure class="bodyfig"><svg viewBox="0 0 60 122" role="img" aria-label="${label}"><circle cx="30" cy="10" r="7" fill="var(--line)"/><ellipse cx="10" cy="56" rx="2.8" ry="7" fill="var(--line)"/><ellipse cx="50" cy="56" rx="2.8" ry="7" fill="var(--line)"/>${label === 'Спереди' ? '<rect x="22" y="61" width="16" height="9" rx="4" fill="var(--line)"/>' : ''}${parts.map(sh).join('')}</svg><figcaption>${label}</figcaption></figure>`;
+}
+function exGuideHtml(name){
+  const gs = exGuides(name); if (!gs.length) return '';
+  const main = [...new Set(gs.flatMap(g => g.m))], help = [...new Set(gs.flatMap(g => g.s))].filter(k => !main.includes(k));
+  return `<details class="how"><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>Как делать</summary>
+    <div class="howbody"><div class="bodies">${bodySvg(BODY_FRONT, main, help, 'Спереди')}${bodySvg(BODY_BACK, main, help, 'Сзади')}</div>
+    <div class="howtxt">${gs.map(g => `<ol>${g.h.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`).join('')}
+      <div><span class="label">Суставы</span> ${esc([...new Set(gs.map(g => g.j))].join('; '))}</div>
+      <div class="mus"><span class="label">Работают</span> ${main.map(k => `<span class="pill">${MUS[k]}</span>`).join(' ')}</div>
+      ${help.length ? `<div class="mus"><span class="label">Помогают</span> ${help.map(k => `<span class="pill water">${MUS[k]}</span>`).join(' ')}</div>` : ''}
+      ${gs.map(g => g.e ? `<div class="err">Частая ошибка: ${esc(g.e)}</div>` : '').join('')}</div></div></details>`;
+}
 function detTxt(i){ return [i.detail, i.kg ? String(i.kg).trim() + ' кг' : ''].filter(Boolean).join(', '); }
 function lastTime(name){
   const n = (name || '').trim().toLowerCase(); if (!n) return null;
@@ -1096,7 +1205,7 @@ function vWorkout(){
         <div class="ctl"><label class="chk"><input type="checkbox" data-f="done"${it.done?' checked':''} aria-label="Сделал"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></label></div>
         ${it.fixed ? `<div class="exname"><b>${esc(it.name)}</b>${it.detail ? `<span>${esc(it.detail)}</span>` : ''}</div>
         <input class="det" data-f="kg" inputmode="decimal" value="${esc(it.kg || '')}" placeholder="Вес, кг (если был)" aria-label="Вес в килограммах">` : `<input data-f="name" value="${esc(it.name)}" placeholder="Упражнение">
-        <input class="det" data-f="detail" value="${esc(it.detail)}" placeholder="3×10, 40 кг">`}${(() => { const lt = lastTime(it.name); return lt ? `<div class="hint">Прошлый раз (${esc(fmtDay(lt.d))}): ${esc(lt.detail || 'без деталей')}</div>` : ''; })()}</div>`).join('') : '<div class="empty">Нажми «Начать» в программе выше или добавь упражнения сам.</div>'}</div>
+        <input class="det" data-f="detail" value="${esc(it.detail)}" placeholder="3×10, 40 кг">`}${(() => { const lt = lastTime(it.name); return lt ? `<div class="hint">Прошлый раз (${esc(fmtDay(lt.d))}): ${esc(lt.detail || 'без деталей')}</div>` : ''; })()}${exGuideHtml(it.name)}</div>`).join('') : '<div class="empty">Нажми «Начать» в программе выше или добавь упражнения сам.</div>'}</div>
     <div class="row actions">
       <button class="b" id="addEx">+ Упражнение</button>
       ${last ? '<button class="b" id="repeatEx">Как в прошлый раз</button>' : ''}
