@@ -368,7 +368,7 @@ button.b.big{min-height:56px;font-size:calc(18px * var(--k));width:100%}
     <div class="row" style="gap:10px;flex-wrap:nowrap">
       <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">На устройстве</span></div>
       <button class="trkpill" id="trkPill" hidden onclick="go('cardio')" aria-label="Идёт запись маршрута, открыть"></button>
-      <button class="gear" id="coachBtn" aria-label="Помощник" onclick="tab === 'coach' ? closeSettings() : openCoach()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
+      <button class="gear" id="coachBtn" hidden aria-label="Помощник" onclick="tab === 'coach' ? closeSettings() : openCoach()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
       <button class="gear" id="themeBtn" aria-label="Сменить тему"><svg id="themeIco" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button>
       <button class="gear" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
@@ -393,7 +393,6 @@ button.b.big{min-height:56px;font-size:calc(18px * var(--k));width:100%}
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Almaty'; } catch(e){ return 'Asia/Almaty'; } })();
 const APP_VERSIONS = [
   {v:'1.20', date:'2026-12-01', items:[
-    'Помощник на Claude: кнопка со звёздочкой вверху. Знает твою цель, программу и тренировки, отвечает про технику, питание и отдых',
     'Ходьба, бег и велосипед с GPS: километры, время, темп и маршрут на карте. В приложении запись идёт и с выключенным экраном',
     'В приложении для Android шаги считаются сами через Health Connect',
     'Дата и время берутся из часового пояса телефона, в полночь день меняется сам'
@@ -875,12 +874,12 @@ function render(){
     cols: [...view.querySelectorAll('.days .col > i')].map(e => e.style.height),
     ring: [...view.querySelectorAll('.ringfg')].map(e => e.getAttribute('stroke-dashoffset'))
   };
-  view.innerHTML = ({plan:vPlan, water:vWater, workout:vWorkout, draft:vDraft, history:vHistory, settings:vSettings, cardio:vCardio, coach:vCoach}[tab] || vPlan)();
+  view.innerHTML = ({plan:vPlan, water:vWater, workout:vWorkout, draft:vDraft, history:vHistory, settings:vSettings, cardio:vCardio, coach: AI_ON ? vCoach : vPlan}[tab] || vPlan)();
   if (tab === 'workout') bindWorkout();
   animateView(view, entering, prev);
   if (tab === 'cardio') { bindCardio(); bindTrack(); }
   if (tab === 'coach') bindCoach();
-  const cb = document.getElementById('coachBtn'); if (cb) cb.setAttribute('aria-pressed', tab === 'coach');
+  const cb = document.getElementById('coachBtn'); if (cb) { cb.hidden = !AI_ON; cb.setAttribute('aria-pressed', tab === 'coach'); }
   trkLive();
 }
 
@@ -1288,7 +1287,7 @@ function exGuideHtml(name){
         <div class="joints"><span class="label">Суставы</span>${esc([...new Set(gs.map(g => g.j))].join('; '))}</div>
         ${gs.map((g, gi) => `${gs.length > 1 ? `<b class="part">${gi + 1}-е упражнение</b>` : ''}${steps(g)}${g.e ? `<div class="err"><b>Частая ошибка.</b> ${esc(g.e)}</div>` : ''}`).join('')}
         <div class="breath"><b>Дыхание.</b> Вдох на лёгкой части, выдох на усилии. Не задерживай дыхание надолго.</div>
-        <button class="b ghost howask" data-q="${esc(name)}" onclick="openCoach('Упражнение «' + this.dataset.q + '»: ')">Спросить помощника про это упражнение</button>
+        ${AI_ON ? `<button class="b ghost howask" data-q="${esc(name)}" onclick="openCoach('Упражнение «' + this.dataset.q + '»: ')">Спросить помощника про это упражнение</button>` : ''}
       </div></div></details>`;
 }
 function detTxt(i){ return [i.detail, i.kg ? String(i.kg).trim() + ' кг' : ''].filter(Boolean).join(', '); }
@@ -1738,10 +1737,11 @@ function drawRoute(el, pts, live){
   if (!el) return;
   const ll = pts.map(p => [p[0], p[1]]);
   if (el._map) {
-    el._line.setLatLngs(ll); if (ll.length) { el._dot.setLatLng(ll[ll.length - 1]); if (live) el._map.panTo(ll[ll.length - 1], {animate:true}); }
+    const first = live && !el._has && ll.length; el._has = el._has || !!ll.length;
+    el._line.setLatLngs(ll); if (ll.length) { el._dot.setLatLng(ll[ll.length - 1]); if (first) el._map.setView(ll[ll.length - 1], 16); else if (live) el._map.panTo(ll[ll.length - 1], {animate:true}); }
     return;
   }
-  if (!el.dataset.tried) el.innerHTML = routeSvg(pts);
+  el.innerHTML = routeSvg(pts);
   if (el.dataset.tried || !navigator.onLine) return;
   el.dataset.tried = '1';
   loadLeaflet().then(L => {
@@ -1751,14 +1751,14 @@ function drawRoute(el, pts, live){
     const map = L.map(el, {zoomControl:false, attributionControl:true});
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {maxZoom:19, subdomains:'abcd', attribution:'© OpenStreetMap © CARTO'}).addTo(map);
-    el._map = map; el._line = L.polyline(ll, {color:acc, weight:5, opacity:.9}).addTo(map);
+    el._map = map; el._line = L.polyline(ll, {color:acc, weight:5, opacity:.9}).addTo(map); el._has = !!ll.length;
     const cur = ll[ll.length - 1] || null;
     el._dot = L.circleMarker(cur || [0, 0], {radius:7, color:'#fff', weight:2, fillColor:'#e0483e', fillOpacity:1}).addTo(map);
     if (ll.length > 1 && !live) map.fitBounds(el._line.getBounds(), {padding:[18, 18]});
     else if (cur) map.setView(cur, 16);
     else { map.setView([43.24, 76.89], 3); }
     if (ll[0] && !live) L.circleMarker(ll[0], {radius:6, color:'#fff', weight:2, fillColor:acc, fillOpacity:1}).addTo(map);
-  }).catch(() => { el.innerHTML = routeSvg(pts); });
+  }).catch(() => {});
 }
 window.showRoute = id => {
   const box = document.getElementById('rm-' + id); if (!box) return;
@@ -1781,6 +1781,8 @@ function trackCard(){
 function bindTrack(){ if (!TRK) return; trkLive(); drawRoute(document.getElementById('trkMap'), TRK.pts, true); }
 
 /* ---------- Помощник (Claude) ---------- */
+// Помощник пока выключен: платный ключ не подошёл, ждёт бесплатного варианта. Включить: AI_ON = true
+const AI_ON = false;
 const AI_MODEL = 'claude-opus-5-5';
 const AI_SDK = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.15.0/+esm';
 let aiKey = '', aiChat = [], aiBusy = false, aiDraft = '';
