@@ -1,5 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Моё тело</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eef6f1">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&family=Comfortaa:wght@400;500;700&family=Rubik:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Neucha&display=swap">
 <style>
@@ -60,7 +64,9 @@ nav.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4p
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row > *{min-width:0}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:calc(13px * var(--k));color:var(--muted);font-weight:500}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;width:100%}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;width:100%;max-width:100%}
+textarea{resize:vertical;min-height:72px;max-height:50vh}
+html,body{overflow-x:clip}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input[type="checkbox"]{width:20px;height:20px;accent-color:var(--good);flex:none}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -101,7 +107,9 @@ nav.tabs .ico{display:none}
   body{font-size:calc(16px * var(--k))}
   .wrap{padding-block:0 calc(150px + env(safe-area-inset-bottom,0px))}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-  header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:12px 10px;margin:0 0 4px}
+  header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:8px 6px;margin:0 0 4px;transition:transform .25s ease}
+  header.top.away{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 4px))}
+  header.top .gear{width:36px;height:36px}
   h1{font-size:calc(19px * var(--k))}
   .sync{font-size:calc(11.5px * var(--k));max-width:55%;text-align:right}
   nav.tabs{gap:0;padding-top:4px}
@@ -236,7 +244,7 @@ nav.tabs .ico *{transition:stroke-width .2s}
 /* Железо: квадратные концы, активная вкладка подчёркнута жёлтой планкой, полоски «осторожно» */
 :root[data-skin="iron"]{--pill:6px}
 :root[data-skin="iron"] nav.tabs .ico{stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter;border-radius:2px}
-:root[data-skin="iron"] nav.tabs button[aria-selected="true"] .ico{background:none;box-shadow:inset 0 -3px 0 var(--accent);border-radius:0}
+:root[data-skin="iron"] nav.tabs button[aria-selected="true"] .ico{background:none;box-shadow:none;border-radius:0}
 :root[data-skin="iron"] .bar,:root[data-skin="iron"] .bar > i{border-radius:0}
 :root[data-skin="iron"] .bar > i{background-image:repeating-linear-gradient(135deg,transparent 0 8px,var(--bg) 8px 12px)}
 :root[data-skin="iron"] .card{border-color:var(--line)}
@@ -324,6 +332,41 @@ button.b.glow{animation:glow 2.4s ease-in-out infinite}
 .howtxt .err{background:var(--warn-soft);border-radius:10px;padding:8px 10px}
 .howtxt .breath{background:var(--water-soft);border-radius:10px;padding:8px 10px}
 @media (prefers-reduced-motion:reduce){.how[open] .bodyfig path{animation:none!important}button.b.glow{animation:none}.how[open] .howbody{animation:none}.how .chev{transition:none}}
+/* ---- 1.20: GPS-трекер, помощник ---- */
+.native .sync{display:none}
+.trkpill{border:0;background:var(--bad);color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:calc(13px * var(--k));cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.trkpill::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.trknums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.trknums .big{font-size:calc(30px * var(--kd));font-variant-numeric:tabular-nums}
+.trkmap,.rmap{height:240px;border-radius:14px;overflow:hidden;isolation:isolate;background:var(--surface-2);border:1px solid var(--line);position:relative}
+.rmap{height:220px;margin-top:8px}
+.trkmap > svg,.rmap > svg{width:100%;height:100%;display:block}
+.trkmap.dark .mtiles,.rmap.dark .mtiles{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
+.leaflet-container{font:inherit;background:var(--surface-2)}
+.gpsnote{display:flex;align-items:center;gap:6px}
+.gpsnote i{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.gpsnote.ok i{background:var(--good)}
+.rthumb{width:56px;height:56px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);flex:none;cursor:pointer;padding:0}
+.rthumb svg{width:100%;height:100%;display:block}
+button.b.big{min-height:56px;font-size:calc(18px * var(--k));width:100%}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.5;overflow-wrap:anywhere}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul,.msg ol{margin:4px 0 8px;padding-left:20px}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--surface);border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.ai.err{border-color:var(--bad);color:var(--bad)}
+.msg.typing::after{content:"▍";animation:blink 1s infinite;margin-left:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-size:calc(14px * var(--k));cursor:pointer;text-align:left}
+.ask{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:8px 0}
+.ask textarea{flex:1;min-height:48px;max-height:160px;resize:none}
+.ask button{flex:none;height:48px}
+.howask{margin-top:6px}
+.trktypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trktypes .b{min-width:0;padding-inline:4px!important;font-size:calc(14px * var(--k))!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){.ask{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:621px){.ask{bottom:0}}
 </style>
 
 <div class="wrap">
@@ -331,7 +374,8 @@ button.b.glow{animation:glow 2.4s ease-in-out infinite}
     <h1>Моё тело</h1>
     <div class="row" style="gap:10px;flex-wrap:nowrap">
       <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">На устройстве</span></div>
-      <button class="gear" id="themeBtn" aria-label="Сменить тему"><svg id="themeIco" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button>
+      <button class="trkpill" id="trkPill" hidden onclick="go('cardio')" aria-label="Идёт запись маршрута, открыть"></button>
+      <button class="gear" id="coachBtn" hidden aria-label="Помощник" onclick="tab === 'coach' ? closeSettings() : openCoach()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
       <button class="gear" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </header>
@@ -351,8 +395,26 @@ button.b.glow{animation:glow 2.4s ease-in-out infinite}
 <div class="timer" id="timer" hidden><span id="timerTxt">1:30</span><button id="timerAdd">+30 с</button><button id="timerStop">Стоп</button></div>
 
 <script>
-const TZ = 'Asia/Almaty';
+// Часовой пояс телефона (дни и время считаются по нему)
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Almaty'; } catch(e){ return 'Asia/Almaty'; } })();
 const APP_VERSIONS = [
+  {v:'1.21', date:'2026-12-01', items:[
+    'Карта маршрута снова видна: улицы, районы и подписи без всяких ключей. Синяя точка показывает, где ты сейчас, ещё до старта движения',
+    'Верхняя панель стала тоньше и прячется, когда листаешь вниз. Тема меняется в настройках',
+    'В настройках «Мои данные» теперь первыми, резервная копия в самом низу',
+    'Поле заметки больше не вылезает за край, кнопка «Велосипед» помещается целиком',
+    'В оформлении «Железо» убрана жёлтая полоска под вкладкой'
+  ]},
+  {v:'1.20', date:'2026-12-01', items:[
+    'Ходьба, бег и велосипед с GPS: километры, время, темп и маршрут на карте. В приложении запись идёт и с выключенным экраном',
+    'В приложении для Android шаги считаются сами через Health Connect',
+    'Дата и время берутся из часового пояса телефона, в полночь день меняется сам'
+  ]},
+  {v:'1.19', date:'2026-11-30', items:[
+    'Программу можно поставить на телефон как приложение: она работает без интернета',
+    'Готовится версия для Android: в приложении таймер отдыха присылает уведомление, даже если телефон заблокирован',
+    'В настройках появилась резервная копия: сохранить все данные в файл или текстом и загрузить обратно'
+  ]},
   {v:'1.18', date:'2026-11-30', items:[
     'Таймер отдыха подаёт сигнал: короткие писки на последних 3 секундах и мелодия в конце, вибрация, уведомление (если браузер разрешил)',
     'Пока идёт таймер, экран не гаснет; добавлены 30 с и 3 мин'
@@ -462,6 +524,9 @@ const DOW_RU = ['вс','пн','вт','ср','чт','пт','сб'];
 const GOALS = {mass:'Набор массы', recomp:'Рельеф (масса без жира)', keep:'Поддержание', cut:'Сушка / похудение'};
 const ACT = {low:'Сидячий день', mid:'Немного хожу', high:'Много на ногах'};
 
+// Android-приложение (Capacitor): плагины доступны через window.Capacitor.Plugins
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const PLUG = NATIVE ? (window.Capacitor.Plugins || {}) : {};
 const snap = () => JSON.stringify({S, W: typeof W === 'undefined' ? null : W});
 function toast(t, undo){
   const el = $('#toast'); el.textContent = t; el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
@@ -718,7 +783,7 @@ function applySkinIcons(){
 let skinPref = 'mint';
 try { skinPref = localStorage.getItem('body-app-skin') || 'mint'; } catch(e){}
 if (!SKINS.some(x => x.id === skinPref)) skinPref = 'mint';
-function applySkin(){ if (skinPref === 'mint') document.documentElement.removeAttribute('data-skin'); else document.documentElement.setAttribute('data-skin', skinPref); applySkinIcons(); }
+function applySkin(){ if (skinPref === 'mint') document.documentElement.removeAttribute('data-skin'); else document.documentElement.setAttribute('data-skin', skinPref); applySkinIcons(); syncChrome(); }
 function setSkin(k){ skinPref = k; try { localStorage.setItem('body-app-skin', k); } catch(e){} applySkin(); if (tab === 'settings') render(); }
 applySkin();
 function skinCard(sk){ const p = skinPal(sk, effTheme() === 'dark');
@@ -743,10 +808,11 @@ function applyTheme(){
   const t = effTheme(), ico = document.getElementById('themeIco');
   if (ico) ico.innerHTML = t === 'dark' ? ICO.light : ICO.dark;
   const btn = document.getElementById('themeBtn'); if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
+  syncChrome();
 }
 function setTheme(pref){ themePref = pref; try { localStorage.setItem('body-app-theme', pref); } catch(e){} applyTheme(); if (tab === 'settings') render(); }
 window.setTheme = setTheme; window.setFont = setFont; window.setSkin = setSkin;
-document.getElementById('themeBtn').onclick = () => { setTheme(effTheme() === 'dark' ? 'light' : 'dark'); toast(effTheme() === 'dark' ? 'Тёмная тема' : 'Светлая тема'); };
+const themeBtnEl = document.getElementById('themeBtn'); if (themeBtnEl) themeBtnEl.onclick = () => { setTheme(effTheme() === 'dark' ? 'light' : 'dark'); toast(effTheme() === 'dark' ? 'Тёмная тема' : 'Светлая тема'); };
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch(e){}
 applyTheme();
 
@@ -821,10 +887,13 @@ function render(){
     cols: [...view.querySelectorAll('.days .col > i')].map(e => e.style.height),
     ring: [...view.querySelectorAll('.ringfg')].map(e => e.getAttribute('stroke-dashoffset'))
   };
-  view.innerHTML = ({plan:vPlan, water:vWater, workout:vWorkout, draft:vDraft, history:vHistory, settings:vSettings, cardio:vCardio}[tab] || vPlan)();
+  view.innerHTML = ({plan:vPlan, water:vWater, workout:vWorkout, draft:vDraft, history:vHistory, settings:vSettings, cardio:vCardio, coach: AI_ON ? vCoach : vPlan}[tab] || vPlan)();
   if (tab === 'workout') bindWorkout();
   animateView(view, entering, prev);
-  if (tab === 'cardio') bindCardio();
+  if (tab === 'cardio') { bindCardio(); bindTrack(); }
+  if (tab === 'coach') bindCoach();
+  const cb = document.getElementById('coachBtn'); if (cb) { cb.hidden = !AI_ON; cb.setAttribute('aria-pressed', tab === 'coach'); }
+  trkLive();
 }
 
 /* ---------- План ---------- */
@@ -1231,6 +1300,7 @@ function exGuideHtml(name){
         <div class="joints"><span class="label">Суставы</span>${esc([...new Set(gs.map(g => g.j))].join('; '))}</div>
         ${gs.map((g, gi) => `${gs.length > 1 ? `<b class="part">${gi + 1}-е упражнение</b>` : ''}${steps(g)}${g.e ? `<div class="err"><b>Частая ошибка.</b> ${esc(g.e)}</div>` : ''}`).join('')}
         <div class="breath"><b>Дыхание.</b> Вдох на лёгкой части, выдох на усилии. Не задерживай дыхание надолго.</div>
+        ${AI_ON ? `<button class="b ghost howask" data-q="${esc(name)}" onclick="openCoach('Упражнение «' + this.dataset.q + '»: ')">Спросить помощника про это упражнение</button>` : ''}
       </div></div></details>`;
 }
 function detTxt(i){ return [i.detail, i.kg ? String(i.kg).trim() + ' кг' : ''].filter(Boolean).join(', '); }
@@ -1320,15 +1390,18 @@ function vCardio(){
   const wk = days.map(act), tot = {km: wk.reduce((s, x) => s + x.km, 0), kcal: wk.reduce((s, x) => s + x.kcal, 0), min: wk.reduce((s, x) => s + x.min, 0)};
   const list = (S.cardio || []).slice(-12).reverse();
   return `<div class="stack">
+  ${trackCard()}
   <section class="card">
     <h2>Шаги сегодня</h2>
     <div class="row" style="justify-content:space-between;align-items:flex-end"><span class="big">${num(a.steps)} <span class="unit">из ${num(sg)}</span></span><span class="small muted">${kmFmt(a.steps * (+S.profile.height||175) * 0.415 / 100000)} км</span></div>
     <div class="bar"><i style="width:${Math.min(100, a.steps/sg*100)}%;background:var(--good)"></i></div>
-    <div class="row"><input id="stepsIn" type="number" inputmode="numeric" placeholder="Шаги из телефона" style="flex:1;min-width:140px"><button class="b primary" onclick="saveSteps()">Сохранить шаги</button></div>
-    <div class="small muted">Цель ${num(sg)} шагов под «${esc(GOALS[S.profile.goal])}». Вводи число из шагомера телефона, сама программа шаги считать не умеет.</div>
+    ${NATIVE && PLUG.Health ? (stepsAuto ? `<div class="row small" style="justify-content:space-between;gap:8px"><span class="muted">Шаги берутся из телефона (Health Connect). ${esc(stepsInfo)}</span><button class="b ghost" onclick="stepsConnect()">Обновить</button></div>`
+      : `<button class="b primary" style="align-self:flex-start" onclick="stepsConnect()">Считать шаги автоматически</button><div class="small muted">Приложение возьмёт шаги из Health Connect: туда их пишет сам телефон, Google Fit или Samsung Health. ${esc(stepsInfo)}</div>`) : ''}
+    <details${NATIVE && stepsAuto ? '' : ' open'}><summary class="small">Ввести шаги вручную</summary><div class="row" style="margin-top:8px"><input id="stepsIn" type="number" inputmode="numeric" placeholder="Шаги из шагомера" style="flex:1;min-width:140px"><button class="b primary" onclick="saveSteps()">Сохранить шаги</button></div></details>
+    <div class="small muted">Цель ${num(sg)} шагов под «${esc(GOALS[S.profile.goal])}».${NATIVE ? '' : ' В приложении для Android шаги считаются сами.'}</div>
   </section>
   <section class="card">
-    <h2>Прогулка, пробежка, велосипед</h2>
+    <h2>Записать вручную</h2>
     <div class="row" id="ctype">${Object.entries(CTYPES).map(([id, t], i) => `<label class="row small" style="gap:4px"><input type="radio" name="ct" value="${id}"${i===1?' checked':''}>${t.n}</label>`).join('')}</div>
     <div class="form">
       <label class="f">Дистанция, км<input id="cKm" type="number" step="0.01" inputmode="decimal" placeholder="5"></label>
@@ -1347,9 +1420,9 @@ function vCardio(){
     </div>
   </section>
   <section class="card"><h2>Последние записи</h2>
-    ${list.length ? `<div class="list">${list.map(e => { const r = cardioCalc(e); return `<div class="li"><div class="grow"><b>${esc(CTYPES[e.type].n)}</b> <span class="small muted">${esc(fmtDayW(e.d))}</span>
+    ${list.length ? `<div class="list">${list.map(e => { const r = cardioCalc(e); const rp = e.route ? decPath(e.route) : null; return `<div class="li" style="flex-wrap:wrap">${rp ? `<button class="rthumb" onclick="showRoute('${e.id}')" aria-label="Показать маршрут на карте">${routeSvg(rp)}</button>` : ''}<div class="grow"><b>${esc(CTYPES[e.type].n)}</b>${e.gps ? ' <span class="pill">GPS</span>' : ''} <span class="small muted">${esc(fmtDayW(e.d))}</span>
       <div class="small">${r.km ? kmFmt(r.km) + ' км' : ''}${r.min ? ' · ' + r.min + ' мин' : ''}${r.pace ? ' · ' + fmtPace(r.pace) : ''}${r.speed ? ' · ' + r.speed.toLocaleString('ru-RU',{maximumFractionDigits:1}) + ' км/ч' : ''}</div></div>
-      <span class="pill good">${num(r.kcal)} ккал</span><button class="b ghost" onclick="delCardio('${e.id}')" aria-label="Удалить">✕</button></div>`; }).join('')}</div>` : '<div class="empty">Запиши первую прогулку или пробежку выше.</div>'}
+      <span class="pill good">${num(r.kcal)} ккал</span><button class="b ghost" onclick="delCardio('${e.id}')" aria-label="Удалить">✕</button>${rp ? `<div class="rmap" id="rm-${e.id}" hidden style="flex-basis:100%"></div>` : ''}</div>`; }).join('')}</div>` : '<div class="empty">Запиши первую прогулку или пробежку выше.</div>'}
   </section></div>`;
 }
 function bindCardio(){
@@ -1391,8 +1464,8 @@ function tone(freq, at, dur, vol){ const a = audio(); if (!a) return; const o = 
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05); }
 const tickBeep = () => tone(880, 0, 0.12, 0.18);
 const doneChime = () => { [[660,0],[880,.18],[1100,.36],[880,.7],[1100,.88],[1320,1.06]].forEach(([f, at]) => tone(f, at, 0.28, 0.35)); };
-async function keepAwake(on){ try { if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } if (!on && wake) { await wake.release(); wake = null; } } catch(e){ wake = null; } }
-function askNotify(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch(e){} }
+async function keepAwake(on){ if (NATIVE && PLUG.KeepAwake) { try { await (on ? PLUG.KeepAwake.keepAwake() : PLUG.KeepAwake.allowSleep()); } catch(e){} return; } try { if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } if (!on && wake) { await wake.release(); wake = null; } } catch(e){ wake = null; } }
+function askNotify(){ if (NATIVE) { nativeNotifyReady(); return; } try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch(e){} }
 function notifyDone(){
   doneChime();
   try { navigator.vibrate && navigator.vibrate([300,120,300,120,500]); } catch(e){}
@@ -1408,9 +1481,12 @@ function tick(){
   if (!left) { clearInterval(tInt); tInt = null; lastBeep = -1; notifyDone(); keepAwake(false); setTimeout(() => { if (!tInt) setTimerVis(false); }, 6000); }
 }
 window.startTimer = sec => { audio(); askNotify(); keepAwake(true); lastBeep = -1; tEnd = Date.now() + sec*1000; setTimerVis(true); clearInterval(tInt); tInt = setInterval(tick, 250); tick(); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && tInt) { tick(); if (!wake) keepAwake(true); } });
+document.addEventListener('visibilitychange', () => {
+  if (NATIVE) { if (document.hidden) nativeRestSchedule(); else nativeRestCancel(); }
+  if (!document.hidden && tInt) { tick(); if (!wake) keepAwake(true); }
+});
 $('#timerAdd').onclick = () => { if (!tInt) return startTimer(30); tEnd += 30000; lastBeep = -1; tick(); };
-$('#timerStop').onclick = () => { clearInterval(tInt); tInt = null; keepAwake(false); setTimerVis(false); };
+$('#timerStop').onclick = () => { clearInterval(tInt); tInt = null; nativeRestCancel(); keepAwake(false); setTimerVis(false); };
 
 /* ---------- Черновик ---------- */
 function vDraft(){
@@ -1498,18 +1574,6 @@ function vSettings(){
   const ch = [...S.changes].reverse().slice(0, 300);
   return `<div class="stack">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Настройки</h2><button class="b" onclick="closeSettings()">← Назад</button></div>
-  <section class="card"><h2>Тема</h2>
-    <div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button role="radio" aria-checked="${themePref === k}" onclick="setTheme('${k}')">${n}</button>`).join('')}</div>
-    <div class="small muted">Быстро переключить можно кнопкой с луной или солнцем вверху.</div>
-  </section>
-  <section class="card"><h2>Оформление</h2>
-    <div class="skins" role="radiogroup" aria-label="Оформление">${SKINS.map(skinCard).join('')}</div>
-    <div class="small muted">У каждого оформления есть светлый и тёмный вид, он берётся из пункта «Тема» выше. Шрифт выбирается отдельно.</div>
-  </section>
-  <section class="card"><h2>Шрифт</h2>
-    <div class="fonts" role="radiogroup" aria-label="Шрифт">${FONTS.map(([k, n, fam]) => `<button role="radio" aria-checked="${fontPref === k}" onclick="setFont('${k}')"><span class="smp" style="font-family:'${fam}',system-ui">Аа 2,5 л</span><span class="nm">${n}</span></button>`).join('')}</div>
-    <div class="small muted">Выбор запоминается на этом устройстве.</div>
-  </section>
   <section class="card">
     <h2>Мои данные</h2>
     <div class="form">
@@ -1524,6 +1588,17 @@ function vSettings(){
     <div class="f small muted">Дни тренировок</div>
     <div class="row" id="pDays">${[1,2,3,4,5,6,0].map(d => `<label class="row small" style="gap:4px"><input type="checkbox" value="${d}"${p.trainDays.includes(d)?' checked':''}>${DOW_RU[d]}</label>`).join('')}</div>
     <div><button class="b primary" onclick="saveProfile()">Сохранить и пересчитать</button></div>
+  </section>
+  <section class="card"><h2>Тема</h2>
+    <div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button role="radio" aria-checked="${themePref === k}" onclick="setTheme('${k}')">${n}</button>`).join('')}</div>
+      </section>
+  <section class="card"><h2>Оформление</h2>
+    <div class="skins" role="radiogroup" aria-label="Оформление">${SKINS.map(skinCard).join('')}</div>
+    <div class="small muted">У каждого оформления есть светлый и тёмный вид, он берётся из пункта «Тема» выше. Шрифт выбирается отдельно.</div>
+  </section>
+  <section class="card"><h2>Шрифт</h2>
+    <div class="fonts" role="radiogroup" aria-label="Шрифт">${FONTS.map(([k, n, fam]) => `<button role="radio" aria-checked="${fontPref === k}" onclick="setFont('${k}')"><span class="smp" style="font-family:'${fam}',system-ui">Аа 2,5 л</span><span class="nm">${n}</span></button>`).join('')}</div>
+    <div class="small muted">Выбор запоминается на этом устройстве.</div>
   </section>
 
   <details class="card"><summary>Как это считается</summary>
@@ -1543,16 +1618,431 @@ function vSettings(){
   </details>
   <details class="card"><summary>Версии программы</summary>
     ${APP_VERSIONS.map(v => `<div><h3>Версия ${esc(v.v)} · ${esc(fmtDay(v.date))}</h3><ul class="small" style="margin:0;padding-left:18px">${v.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
-  </details></div>`;
+  </details>
+${backupCard()}</div>`;
 }
 window.openSettings = () => { if (tab !== 'settings') prevTab = tab; tab = 'settings'; render(); window.scrollTo({top:0}); };
 window.closeSettings = () => { tab = prevTab === 'settings' ? 'plan' : prevTab; render(); window.scrollTo({top:0}); };
 $('#gear').onclick = () => tab === 'settings' ? closeSettings() : openSettings();
+// Верхняя панель прячется, когда листаешь вниз, и возвращается, когда листаешь вверх
+(() => { const hd = document.querySelector('header.top'); let y0 = window.scrollY, acc = 0;
+  window.addEventListener('scroll', () => { const y = window.scrollY, d = y - y0; y0 = y;
+    if (y < 60) { acc = 0; hd.classList.remove('away'); return; }
+    acc = (d > 0) === (acc > 0) ? acc + d : d;
+    if (acc > 24) hd.classList.add('away'); else if (acc < -24) hd.classList.remove('away'); }, {passive:true}); })();
+
+/* ---------- Шаги из телефона (Health Connect, только в приложении) ---------- */
+let stepsAuto = false, stepsInfo = '';
+try { stepsAuto = localStorage.getItem('body-app-steps-auto') === '1'; } catch(e){}
+async function stepsSync(ask){
+  const H = PLUG.Health; if (!H) return;
+  try {
+    const av = await H.isAvailable();
+    if (!av.available) { stepsInfo = 'На телефоне нет Health Connect. Поставь «Health Connect» из Google Play.'; if (ask) { toast('Нужен Health Connect из Google Play'); render(); } return; }
+    if (ask) await H.requestAuthorization({read:['steps']});
+    const st = await H.checkAuthorization({read:['steps']});
+    if (!(st.readAuthorized || []).includes('steps')) { stepsInfo = 'Нет доступа к шагам. Разреши его в Health Connect.'; if (ask) { toast('Доступ к шагам не выдан'); render(); } return; }
+    if (!stepsAuto) { stepsAuto = true; try { localStorage.setItem('body-app-steps-auto', '1'); } catch(e){} }
+    const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 6);
+    const r = await H.queryAggregated({dataType:'steps', startDate:from.toISOString(), endDate:new Date().toISOString(), bucket:'day', aggregation:'sum'});
+    let changed = false; S.steps = S.steps || {};
+    (r.samples || []).forEach(s => {
+      const k = dayKey(new Date(new Date(s.startDate).getTime() + 3600e3)), v = Math.round(s.value || 0);
+      if (v > 0 && S.steps[k] !== v) { S.steps[k] = v; changed = true; }
+    });
+    stepsInfo = 'Обновлено в ' + fmtTime(Date.now());
+    if (changed) { saveLocal(); S.updated = Date.now(); }
+    if (changed || ask) render();
+  } catch(e){ stepsInfo = 'Не удалось прочитать шаги: ' + String(e && e.message || e).slice(0, 80); if (ask) render(); }
+}
+window.stepsConnect = () => stepsSync(true);
+window.stepsSettings = () => { try { PLUG.Health.openHealthConnectSettings(); } catch(e){} };
+
+/* ---------- Ходьба, бег, велосипед с GPS ---------- */
+const LEAF_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+let TRK = null, geoId = null, trkTick = null, trkSaveAt = 0, gpsAcc = 0;
+try { TRK = JSON.parse(localStorage.getItem('body-app-track')) || null; } catch(e){}
+function saveTrk(force){ if (!force && Date.now() - trkSaveAt < 10000) return; trkSaveAt = Date.now(); try { TRK ? localStorage.setItem('body-app-track', JSON.stringify(TRK)) : localStorage.removeItem('body-app-track'); } catch(e){} }
+const hav = (a, b) => { const R = 6371000, t = Math.PI / 180, dLa = (b[0] - a[0]) * t, dLo = (b[1] - a[1]) * t;
+  const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const trkMs = () => TRK ? (TRK.pauseAt || Date.now()) - TRK.t0 - (TRK.pausedMs || 0) : 0;
+const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+// Кодирование маршрута в короткую строку (формат Google Polyline)
+function encPath(pts){ let out = '', pa = 0, po = 0; const enc = v => { v = v < 0 ? ~(v << 1) : v << 1; let s = ''; while (v >= 0x20) { s += String.fromCharCode((0x20 | (v & 0x1f)) + 63); v >>= 5; } return s + String.fromCharCode(v + 63); };
+  pts.forEach(p => { const a = Math.round(p[0] * 1e5), o = Math.round(p[1] * 1e5); out += enc(a - pa) + enc(o - po); pa = a; po = o; }); return out; }
+function decPath(str){ const pts = []; let i = 0, a = 0, o = 0; const dec = () => { let r = 0, sh = 0, b; do { b = str.charCodeAt(i++) - 63; r |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20); return r & 1 ? ~(r >> 1) : r >> 1; };
+  while (i < (str || '').length) { a += dec(); o += dec(); pts.push([a / 1e5, o / 1e5]); } return pts; }
+function trackPoint(lat, lon, acc, t){
+  if (!TRK) return;
+  gpsAcc = acc || 0; showHere(lat, lon, acc);
+  if (TRK.pauseAt || !(acc < 35)) { trkLive(); return; }
+  const p = [lat, lon, t || Date.now()], last = TRK.pts[TRK.pts.length - 1];
+  if (last) {
+    const d = hav(last, p), dt = Math.max(1, (p[2] - last[2]) / 1000), vmax = TRK.type === 'bike' ? 25 : 12;
+    if (d < 4 || d / dt > vmax) { trkLive(); return; }
+    TRK.km += d / 1000;
+  }
+  TRK.pts.push(p); saveTrk(); trkLive(true);
+}
+// Где ты сейчас: точка и круг точности на карте, даже если сигнал слабый для записи маршрута
+function showHere(lat, lon, acc){
+  if (!TRK) return; TRK.here = [lat, lon]; TRK.hereAcc = Math.min(acc || 0, 500);
+  const el = document.getElementById('trkMap'); if (!el || !el._map) return;
+  if (!el._map.hasLayer(el._dot)) { el._acc.addTo(el._map); el._dot.addTo(el._map); }
+  el._dot.setLatLng(TRK.here); el._acc.setLatLng(TRK.here).setRadius(TRK.hereAcc);
+  if (!el._centered) { el._map.setView(TRK.here, 16); el._centered = true; }
+  else if (!TRK.pts.length) el._map.panTo(TRK.here, {animate:true});
+}
+function trackErr(e){ const m = String(e && (e.message || e.code) || e); if (/denied|permission|1$/i.test(m)) toast('Нет доступа к геопозиции. Разреши его в настройках телефона'); }
+async function geoWatch(on){
+  const BG = NATIVE && PLUG.BackgroundGeolocation;
+  try {
+    if (BG) {
+      if (!on) return await BG.stop();
+      return await BG.start({backgroundTitle:'Моё тело: ' + CTYPES[TRK.type].n.toLowerCase(), backgroundMessage:'Записываю километры и маршрут', requestPermissions:true, stale:false, distanceFilter:0},
+        (loc, err) => { if (err) return trackErr(err); if (loc) trackPoint(loc.latitude, loc.longitude, loc.accuracy, loc.time || Date.now()); });
+    }
+    if (!('geolocation' in navigator)) { toast('Этот браузер не умеет определять место'); return; }
+    if (!on) { if (geoId !== null) navigator.geolocation.clearWatch(geoId); geoId = null; return; }
+    geoId = navigator.geolocation.watchPosition(p => trackPoint(p.coords.latitude, p.coords.longitude, p.coords.accuracy, p.timestamp), trackErr, {enableHighAccuracy:true, maximumAge:0, timeout:60000});
+  } catch(e){ trackErr(e); }
+}
+// Быстро показать, где ты, по сети или последней известной точке, пока GPS ищет спутники
+function quickFix(){
+  const G = NATIVE && PLUG.Geolocation;
+  const ok = (lat, lon, acc) => { if (TRK && !TRK.pts.length) { if (!gpsAcc) gpsAcc = acc || 0; showHere(lat, lon, acc); trkLive(); } };
+  try {
+    if (G) G.getCurrentPosition({enableHighAccuracy:false, maximumAge:600000, timeout:15000}).then(p => ok(p.coords.latitude, p.coords.longitude, p.coords.accuracy)).catch(() => {});
+    else if ('geolocation' in navigator) navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude, p.coords.longitude, p.coords.accuracy), () => {}, {enableHighAccuracy:false, maximumAge:600000, timeout:15000});
+  } catch(e){}
+}
+function trkTimer(on){ clearInterval(trkTick); trkTick = on ? setInterval(() => trkLive(), 1000) : null; }
+window.trackStart = type => {
+  TRK = {type, t0: Date.now(), pts: [], km: 0, pausedMs: 0, pauseAt: 0}; saveTrk(true);
+  geoWatch(true); trkTimer(true); if (!NATIVE) keepAwake(true); quickFix();
+  try { navigator.vibrate && navigator.vibrate(30); } catch(e){}
+  render();
+};
+window.trackPause = () => { if (!TRK) return; if (TRK.pauseAt) { TRK.pausedMs += Date.now() - TRK.pauseAt; TRK.pauseAt = 0; } else TRK.pauseAt = Date.now(); saveTrk(true); render(); };
+window.trackFinish = () => {
+  if (!TRK) return;
+  const T = TRK, min = Math.max(1, Math.round(trkMs() / 60000)), km = Math.round(T.km * 100) / 100;
+  geoWatch(false); trkTimer(false); if (!NATIVE) keepAwake(false);
+  TRK = null; saveTrk(true);
+  if (km < 0.05 && min < 2) { render(); return toast('Слишком короткая запись, не сохранил'); }
+  const u = snap(), thin = []; T.pts.forEach(p => { const l = thin[thin.length - 1]; if (!l || hav(l, p) >= 8) thin.push(p); });
+  const last = T.pts[T.pts.length - 1]; if (last && thin[thin.length - 1] !== last) thin.push(last);
+  const e = {id: uid(), d: dayKey(new Date(T.t0)), type: T.type, km, min, t0: T.t0, gps: 1};
+  if (thin.length > 1) e.route = encPath(thin);
+  (S.cardio = S.cardio || []).push(e);
+  const r = cardioCalc(e);
+  logChange(`${CTYPES[T.type].n} с GPS: ${kmFmt(km)} км за ${min} мин, ${num(r.kcal)} ккал`);
+  commit(); render(); toast(`Записал ${kmFmt(km)} км, −${num(r.kcal)} ккал`, u);
+};
+window.trackDiscard = () => { const T = TRK; geoWatch(false); trkTimer(false); if (!NATIVE) keepAwake(false); TRK = null; saveTrk(true); render(); toast('Запись сброшена'); void T; };
+function trkLive(moved){
+  const pill = document.getElementById('trkPill');
+  if (pill) { pill.hidden = !TRK || tab === 'cardio'; if (TRK) pill.textContent = kmFmt(TRK.km) + ' км · ' + fmtDur(trkMs()); }
+  if (!TRK || tab !== 'cardio') return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const ms = trkMs(), sp = TRK.km > 0.02 ? ms / 60000 / TRK.km : 0;
+  set('tKm', kmFmt(TRK.km)); set('tTime', fmtDur(ms));
+  set('tPace', TRK.type === 'bike' ? (TRK.km > 0.02 ? (TRK.km / (ms / 3600000)).toLocaleString('ru-RU', {maximumFractionDigits:1}) : '—') : (sp ? fmtPace(sp).replace(' мин/км', '') : '—'));
+  const g = document.getElementById('tGps');
+  if (g) { g.classList.toggle('ok', gpsAcc > 0 && gpsAcc < 35); g.lastElementChild.textContent = !gpsAcc ? 'Ищу спутники…' : gpsAcc < 35 ? `GPS точность ±${Math.round(gpsAcc)} м` : `Слабый сигнал GPS (±${Math.round(gpsAcc)} м), выйди на открытое место`; }
+  if (moved) drawRoute(document.getElementById('trkMap'), TRK.pts, true);
+}
+// Карта: Leaflet с подложкой Esri (запасная OpenStreetMap), ключ не нужен. Без интернета рисуем линию маршрута без подложки.
+function loadLeaflet(){
+  if (window.L) return Promise.resolve(window.L);
+  return loadLeaflet.p = loadLeaflet.p || new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = LEAF_BASE + 'leaflet.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = LEAF_BASE + 'leaflet.js'; s.onload = () => res(window.L); s.onerror = () => { loadLeaflet.p = null; rej(); }; document.head.appendChild(s);
+  });
+}
+function routeSvg(pts){
+  if (!pts || pts.length < 2) return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="4" fill="var(--accent)"/></svg>';
+  const la = pts.map(p => p[0]), lo = pts.map(p => p[1]), k = Math.cos((Math.min(...la) + Math.max(...la)) / 2 * Math.PI / 180);
+  const x0 = Math.min(...lo), y1 = Math.max(...la), w = (Math.max(...lo) - x0) * k || 1e-5, h = (y1 - Math.min(...la)) || 1e-5, sc = 84 / Math.max(w, h);
+  const ox = 8 + (84 - w * sc) / 2, oy = 8 + (84 - h * sc) / 2;
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + (ox + (p[1] - x0) * k * sc).toFixed(1) + ' ' + (oy + (y1 - p[0]) * sc).toFixed(1)).join('');
+  const e = pts[pts.length - 1];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${(ox + (e[1] - x0) * k * sc).toFixed(1)}" cy="${(oy + (y1 - e[0]) * sc).toFixed(1)}" r="3.5" fill="var(--bad)"/></svg>`;
+}
+function drawRoute(el, pts, live){
+  if (!el) return;
+  const ll = pts.map(p => [p[0], p[1]]);
+  if (el._map) {
+    const first = live && !el._has && ll.length; el._has = el._has || !!ll.length;
+    el._line.setLatLngs(ll); if (ll.length) { el._dot.setLatLng(ll[ll.length - 1]); if (first) el._map.setView(ll[ll.length - 1], 16); else if (live) el._map.panTo(ll[ll.length - 1], {animate:true}); }
+    return;
+  }
+  el.innerHTML = routeSvg(pts);
+  if (el.dataset.tried || !navigator.onLine) return;
+  el.dataset.tried = '1';
+  loadLeaflet().then(L => {
+    if (!el.isConnected || el._map) return;
+    el.innerHTML = '';
+    const dark = effTheme() === 'dark', acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f7d62';
+    const map = L.map(el, {zoomControl:false, attributionControl:true});
+    map.attributionControl.setPrefix(false);
+    // Подложка без ключа: Esri World Street Map (улицы, районы, подписи), а если её тайлы не грузятся, OpenStreetMap
+    let tl = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'© Esri, OpenStreetMap', className:'mtiles'}).addTo(map), bad = 0;
+    tl.on('tileerror', () => { if (++bad !== 3) return; map.removeLayer(tl);
+      tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'mtiles'}).addTo(map); });
+    el.classList.toggle('dark', dark);
+    el._map = map; el._line = L.polyline(ll, {color:acc, weight:5, opacity:.9}).addTo(map); el._has = !!ll.length;
+    const cur = ll[ll.length - 1] || null;
+    const here = cur || (live && TRK && TRK.here) || null;
+    el._acc = L.circle(here || [0, 0], {radius: (live && TRK && TRK.hereAcc) || 0, color:'#3b82f6', weight:1, fillColor:'#3b82f6', fillOpacity:.15, interactive:false});
+    el._dot = L.circleMarker(here || [0, 0], {radius:8, color:'#fff', weight:3, fillColor:live ? '#2f6fe4' : '#e0483e', fillOpacity:1});
+    if (here) { el._acc.addTo(map); el._dot.addTo(map); }
+    if (ll.length > 1 && !live) map.fitBounds(el._line.getBounds(), {padding:[18, 18]});
+    else if (here) { map.setView(here, 16); el._centered = true; }
+    else { map.setView([48, 68], 3); }
+    if (ll[0] && !live) L.circleMarker(ll[0], {radius:6, color:'#fff', weight:2, fillColor:acc, fillOpacity:1}).addTo(map);
+  }).catch(() => {});
+}
+window.showRoute = id => {
+  const box = document.getElementById('rm-' + id); if (!box) return;
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false; const e = (S.cardio || []).find(x => x.id === id); if (e) drawRoute(box, decPath(e.route), false);
+};
+function trackCard(){
+  if (!TRK) return `<section class="card"><h2>Записать с GPS</h2>
+    <div class="small muted">Телефон сам посчитает километры, время и темп и нарисует маршрут на карте.${NATIVE ? ' Запись идёт и с выключенным экраном.' : ' В браузере держи экран включённым, иначе запись прервётся. В приложении для Android запись идёт и с выключенным экраном.'}</div>
+    <div class="trktypes">${Object.entries(CTYPES).map(([id, t]) => `<button class="b${id === 'run' ? ' primary' : ''}" onclick="trackStart('${id}')">${t.n}</button>`).join('')}</div>
+  </section>`;
+  const bike = TRK.type === 'bike';
+  return `<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(CTYPES[TRK.type].n)}${TRK.pauseAt ? ' · пауза' : ''}</h2><span class="small gpsnote" id="tGps"><i></i><span>Ищу спутники…</span></span></div>
+    <div class="trknums"><div><span class="label">Км</span><div class="big" id="tKm">0</div></div><div><span class="label">Время</span><div class="big" id="tTime">0:00</div></div><div><span class="label">${bike ? 'Км/ч' : 'Темп'}</span><div class="big" id="tPace">—</div></div></div>
+    <div class="trkmap" id="trkMap"></div>
+    <div class="row" style="gap:8px"><button class="b" style="flex:1" onclick="trackPause()">${TRK.pauseAt ? 'Продолжить' : 'Пауза'}</button><button class="b primary" style="flex:1" onclick="trackFinish()">Финиш</button></div>
+    <button class="b ghost" style="align-self:center" onclick="trackDiscard()">Сбросить без сохранения</button>
+  </section>`;
+}
+function bindTrack(){ if (!TRK) return; trkLive(); drawRoute(document.getElementById('trkMap'), TRK.pts, true); if (!TRK.here) quickFix(); }
+
+/* ---------- Помощник (Claude) ---------- */
+// Помощник пока выключен: платный ключ не подошёл, ждёт бесплатного варианта. Включить: AI_ON = true
+const AI_ON = false;
+const AI_MODEL = 'claude-opus-5-5';
+const AI_SDK = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.15.0/+esm';
+let aiKey = '', aiChat = [], aiBusy = false, aiDraft = '';
+try { aiKey = localStorage.getItem('body-app-ai-key') || ''; aiChat = JSON.parse(localStorage.getItem('body-app-chat')) || []; } catch(e){}
+const saveChat = () => { try { localStorage.setItem('body-app-chat', JSON.stringify(aiChat.slice(-40))); } catch(e){} };
+function aiContext(){
+  const p = S.profile, c = calc(p), k = dayKey(), a = act(k), pr = curProg();
+  const last = S.workouts.slice(-5).map(w => `${w.d}: ${(w.items || []).filter(i => i.done).map(i => i.name + (i.kg ? ' ' + i.kg + ' кг' : '') + (i.detail ? ' (' + i.detail + ')' : '')).join('; ') || 'без отметок'}`).join('\n');
+  const wts = S.weights.slice(-6).map(w => `${w.d}: ${w.kg} кг`).join(', ');
+  return `Данные пользователя (из приложения, сегодня ${k}, ${new Date().toLocaleTimeString('ru-RU', {timeZone: TZ, hour:'2-digit', minute:'2-digit'})}):
+- Пол ${p.sex === 'f' ? 'женский' : 'мужской'}, ${p.age} лет, рост ${p.height} см, вес ${p.weight} кг, цель «${GOALS[p.goal] || p.goal}» (целевой вес ${p.target} кг).
+- Норма: ${c.kcal} ккал, белок ${c.prot} г, жиры ${c.fat} г, углеводы ${c.carb} г, вода ${L(waterNorm(k))} л.
+- Программа: ${pr ? pr.name + '. ' + (pr.about || '') : 'не выбрана'}. Дни зала: ${p.trainDays.map(d => DOW_RU[d]).join(', ')}.
+- Сегодня: воды ${L(waterTotal(k))} л, шагов ${a.steps}, кардио ${a.min} мин.
+- Вес по датам: ${wts || 'нет записей'}.
+- Последние тренировки:\n${last || 'пока нет'}`;
+}
+const AI_SYSTEM = `Ты помощник-тренер в приложении «Моё тело». Пользователь занимается в зале, следит за едой, водой и шагами. Отвечай по-русски, просто и по делу, как опытный тренер другу: коротко, обычно до 150 слов, списком, если шагов несколько. Учитывай данные пользователя ниже: цель, программу, вес и последние тренировки. Если вопрос про технику, назови главные ошибки и как их почувствовать. Если вопрос про боль, травму, лекарства или болезнь, дай общий совет и посоветуй врача. Не придумывай данные, которых нет.`;
+function mdLite(t){
+  const lines = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n'); let out = '', list = '';
+  const close = () => { if (list) { out += `</${list}>`; list = ''; } };
+  lines.forEach(l => { const ul = l.match(/^\s*[-•*]\s+(.*)/), ol = l.match(/^\s*\d+[.)]\s+(.*)/);
+    if (ul || ol) { const t2 = ul ? 'ul' : 'ol'; if (list !== t2) { close(); out += `<${t2}>`; list = t2; } out += `<li>${(ul || ol)[1]}</li>`; }
+    else { close(); if (l.trim()) out += `<p>${l.replace(/^#+\s*/, '')}</p>`; } });
+  close(); return out;
+}
+const AI_CHIPS = ['Составь разминку перед сегодняшней тренировкой', 'Почему вес стоит на месте?', 'Сколько отдыхать между подходами?', 'Что съесть после тренировки?', 'Как понять, что пора добавлять вес?'];
+function vCoach(){
+  const keyForm = `<section class="card"><h2>Подключить помощника</h2>
+    <div class="small">Помощник работает на Claude. Нужен свой ключ доступа:</div>
+    <ol class="small" style="margin:0;padding-left:20px"><li>Открой <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> и войди.</li><li>Пополни баланс в «Billing» (хватит 5 $ на сотни вопросов, один ответ стоит 2–3 цента).</li><li>Нажми «Create Key», скопируй ключ и вставь сюда.</li></ol>
+    <input id="aiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Ключ Claude">
+    <button class="b primary" style="align-self:flex-start" onclick="aiSaveKey()">Сохранить ключ</button>
+    <div class="small muted">Ключ хранится только на этом устройстве и не попадает в резервную копию. Вопросы и твои данные из приложения уходят в Anthropic только когда ты спрашиваешь.</div>
+  </section>`;
+  const msgs = aiChat.map((m, i) => `<div class="msg ${m.role === 'user' ? 'me' : 'ai'}${m.err ? ' err' : ''}${aiBusy && i === aiChat.length - 1 && m.role !== 'user' ? ' typing' : ''}">${m.role === 'user' ? esc(m.text).replace(/\n/g, '<br>') : mdLite(m.text)}</div>`).join('');
+  return `<div class="stack">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Помощник</h2><button class="b" onclick="closeSettings()">← Назад</button></div>
+  ${aiKey ? '' : keyForm}
+  ${aiKey ? `<div class="chat" id="chat">${msgs || `<div class="msg ai"><p>Привет! Я знаю твою цель, программу и последние тренировки. Спрашивай про технику, питание, отдых или что заменить в программе.</p></div>`}</div>
+  ${!aiChat.length ? `<div class="chips">${AI_CHIPS.map(q => `<button onclick="aiAsk(this.textContent)">${esc(q)}</button>`).join('')}</div>` : ''}
+  <div class="ask"><textarea id="aiIn" rows="1" placeholder="Спроси про зал, еду, восстановление…" aria-label="Вопрос помощнику">${esc(aiDraft)}</textarea><button class="b primary" onclick="aiAsk()" ${aiBusy ? 'disabled' : ''} aria-label="Отправить">${aiBusy ? '…' : 'Спросить'}</button></div>
+  <div class="row small" style="gap:12px;justify-content:space-between">${aiChat.length ? '<button class="b ghost" onclick="aiClear()">Новый разговор</button>' : '<span></span>'}<button class="b ghost" onclick="aiForget()">Удалить ключ</button></div>` : ''}
+  </div>`;
+}
+function bindCoach(){
+  const t = document.getElementById('aiIn'); if (!t) return;
+  const fit = () => { t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; };
+  t.addEventListener('input', () => { aiDraft = t.value; fit(); }); fit();
+  t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); aiAsk(); } });
+  const c = document.getElementById('chat'); if (c && aiChat.length) requestAnimationFrame(() => c.lastElementChild.scrollIntoView({block:'end'}));
+}
+window.openCoach = q => { if (tab !== 'settings' && tab !== 'coach') prevTab = tab; tab = 'coach'; if (q) aiDraft = q; render(); window.scrollTo({top:0}); if (q) setTimeout(() => { const t = document.getElementById('aiIn'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 50); };
+window.aiSaveKey = () => { const v = ($('#aiKeyIn').value || '').trim(); if (!/^sk-ant-/.test(v)) return toast('Ключ начинается с sk-ant-'); aiKey = v; try { localStorage.setItem('body-app-ai-key', v); } catch(e){} render(); toast('Ключ сохранён'); };
+window.aiForget = () => { aiKey = ''; try { localStorage.removeItem('body-app-ai-key'); } catch(e){} render(); toast('Ключ удалён с устройства'); };
+window.aiClear = () => { aiChat = []; saveChat(); render(); };
+window.aiAsk = async q => {
+  if (aiBusy || !aiKey) return;
+  const text = String(q || (document.getElementById('aiIn') || {}).value || '').trim(); if (!text) return;
+  aiDraft = ''; aiChat.push({role:'user', text}); const ans = {role:'assistant', text:''}; aiChat.push(ans); aiBusy = true; render();
+  const upd = () => { if (tab !== 'coach') return; const el = document.querySelector('#chat .msg:last-child'); if (el) { el.innerHTML = mdLite(ans.text); el.scrollIntoView({block:'end'}); } };
+  try {
+    const { default: Anthropic } = await import(AI_SDK);
+    const client = new Anthropic({apiKey: aiKey, dangerouslyAllowBrowser: true});
+    const hist = aiChat.slice(0, -1).filter(m => !m.err && m.text).slice(-16);
+    while (hist.length && hist[0].role !== 'user') hist.shift();
+    const stream = client.beta.messages.stream({
+      model: AI_MODEL, max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      output_config: {effort: 'low'},
+      system: AI_SYSTEM + '\n\n' + aiContext(),
+      messages: hist.map(m => ({role: m.role, content: m.text}))
+    });
+    stream.on('text', d => { ans.text += d; upd(); });
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === 'refusal') { ans.err = 1; ans.text = 'Помощник не может ответить на этот вопрос. Попробуй спросить иначе.'; }
+    else if (!ans.text) ans.text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  } catch(e){
+    const A = e && e.constructor && e.constructor.name || '', st = e && e.status;
+    ans.err = 1;
+    ans.text = st === 401 || /Authentication/.test(A) ? 'Ключ не подошёл. Проверь его или создай новый.'
+      : st === 402 || /credit|billing/i.test(String(e && e.message)) ? 'На балансе Anthropic закончились деньги. Пополни его в разделе Billing.'
+      : st === 429 ? 'Слишком много вопросов подряд. Подожди минуту.'
+      : st >= 500 ? 'Сервис Claude сейчас перегружен. Попробуй чуть позже.'
+      : !navigator.onLine || /Connection|fetch|import/i.test(A + ' ' + String(e && e.message)) ? 'Нет связи с интернетом. Помощнику он нужен.'
+      : 'Не получилось получить ответ: ' + String(e && e.message || e).slice(0, 120);
+  }
+  aiBusy = false; saveChat(); if (tab === 'coach') render();
+};
+
+/* ---------- Телефон: приложение Android и установка как PWA ---------- */
+// Цвет системных полос (статус-бар) под тему и оформление
+function syncChrome(){
+  try {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
+    const dark = typeof effTheme === 'function' && effTheme() === 'dark';
+    if (NATIVE && PLUG.SystemBars) PLUG.SystemBars.setStyle({style: dark ? 'DARK' : 'LIGHT'}).catch(() => {});
+  } catch(e){}
+}
+// Уведомление об окончании отдыха, когда приложение свёрнуто или экран погас
+const REST_ID = 7001;
+async function nativeNotifyReady(){
+  const LN = PLUG.LocalNotifications; if (!LN) return false;
+  try {
+    if (!nativeNotifyReady.ch) { nativeNotifyReady.ch = true; await LN.createChannel({id:'rest', name:'Таймер отдыха', description:'Сигнал, что отдых между подходами закончился', importance:5, visibility:1, vibration:true}).catch(() => {}); }
+    let st = await LN.checkPermissions();
+    if (st.display !== 'granted' && st.display !== 'denied') st = await LN.requestPermissions();
+    return st.display === 'granted';
+  } catch(e){ return false; }
+}
+function nativeRestSchedule(){
+  const LN = PLUG.LocalNotifications; if (!LN || !tInt || tEnd - Date.now() < 1500) return;
+  LN.schedule({notifications:[{id:REST_ID, title:'Отдых закончен', body:'Пора делать следующий подход', channelId:'rest', schedule:{at:new Date(tEnd), allowWhileIdle:true}}]}).catch(() => {});
+}
+function nativeRestCancel(){ const LN = PLUG.LocalNotifications; if (LN) LN.cancel({notifications:[{id:REST_ID}]}).catch(() => {}); }
+
+// Резервная копия: всё состояние и выбранное оформление
+function backupText(){ return JSON.stringify({app:'moe-telo', format:1, saved:new Date().toISOString(), prefs:{skin:skinPref, font:fontPref, theme:themePref}, state:S}); }
+window.exportBackup = async () => {
+  const name = 'moe-telo-' + dayKey() + '.json', text = backupText();
+  if (NATIVE && PLUG.Filesystem && PLUG.Share) {
+    try {
+      const r = await PLUG.Filesystem.writeFile({path:name, data:text, directory:'CACHE', encoding:'utf8'});
+      await PLUG.Share.share({title:'Резервная копия «Моё тело»', dialogTitle:'Куда сохранить копию', files:[r.uri]});
+      return;
+    } catch(e){ if (/cancel/i.test(String(e && e.message))) return; }
+  }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Файл ' + name + ' сохранён в «Загрузки»');
+  } catch(e){ copyBackup(); }
+};
+window.copyBackup = async () => {
+  const text = backupText();
+  try { await navigator.clipboard.writeText(text); toast('Копия скопирована. Вставь её туда, где хочешь сохранить'); }
+  catch(e){ const t = document.getElementById('bkText'); if (t) { t.hidden = false; t.value = text; t.focus(); t.select(); } toast('Скопируй текст из поля вручную'); }
+};
+function applyBackup(raw){
+  let d; try { d = JSON.parse(String(raw || '').trim()); } catch(e){ return toast('Это не похоже на резервную копию'); }
+  const st = d && d.state ? d.state : d;
+  if (!st || typeof st !== 'object' || !st.profile) return toast('Это не похоже на резервную копию');
+  const u = snap();
+  S = Object.assign(defaultState(), st);
+  const pr = d.prefs || {};
+  if (pr.skin) setSkin(pr.skin); if (pr.font) setFont(pr.font); if (pr.theme) setTheme(pr.theme);
+  logChange('Загружена резервная копия' + (d.saved ? ' от ' + fmtDay(String(d.saved).slice(0, 10)) : ''));
+  commit(); render(); window.scrollTo({top:0});
+  toast('Данные из копии загружены', u);
+}
+window.importBackupFile = inp => { const f = inp.files && inp.files[0]; inp.value = ''; if (f) f.text().then(applyBackup).catch(() => toast('Не удалось прочитать файл')); };
+window.importBackupPaste = () => { const t = document.getElementById('bkPaste'); if (t && t.value.trim()) applyBackup(t.value); else toast('Сначала вставь текст копии'); };
+
+// Установка как приложение из браузера (Chrome на Android)
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'settings') render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('Готово: «Моё тело» на главном экране'); if (tab === 'settings') render(); });
+window.installApp = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; if (tab === 'settings') render(); };
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
+
+function backupCard(){
+  const phone = NATIVE || isStandalone() ? '' : `<section class="card"><h2>На телефон</h2>
+    <div class="small muted">Программу можно поставить на главный экран как приложение. Тогда она открывается без браузера и работает без интернета.</div>
+    ${!/github\.io$|^localhost$/.test(location.hostname) ? `<div class="small">Открой в Chrome на телефоне <b>paradox141.github.io/MY-BODY</b> и нажми там «Установить на телефон». Или поставь приложение для Android (APK).</div>`
+      : installEvt ? `<button class="b primary" style="align-self:flex-start" onclick="installApp()">Установить на телефон</button>`
+      : `<div class="small">В Chrome на Android: меню <b>⋮</b> → <b>«Добавить на главный экран»</b> или <b>«Установить приложение»</b>. На iPhone в Safari: <b>Поделиться</b> → <b>«На экран Домой»</b>.</div>`}
+  </section>`;
+  return phone + `<section class="card"><h2>Резервная копия</h2>
+    <div class="small muted">${NATIVE ? 'Все данные хранятся только в этом телефоне: если удалить приложение, они пропадут. Раз в неделю сохраняй копию, например в «Избранное» Telegram, на Google Диск или себе на почту.' : 'Копия нужна, чтобы перенести данные в приложение на телефоне или на другое устройство, а также на всякий случай.'}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="b primary" onclick="exportBackup()">Сохранить копию</button>
+      <button class="b" onclick="copyBackup()">Скопировать текстом</button>
+    </div>
+    <textarea id="bkText" hidden readonly rows="3" aria-label="Текст резервной копии"></textarea>
+    <details><summary class="small">Загрузить из копии</summary>
+      <div class="stack" style="gap:8px;margin-top:8px">
+        <div class="small muted">Данные на этом устройстве заменятся данными из копии. Сразу после загрузки это можно отменить.</div>
+        <button class="b" style="align-self:flex-start" onclick="document.getElementById('bkFile').click()">Выбрать файл копии</button>
+        <input type="file" id="bkFile" accept="application/json,.json,text/plain" hidden onchange="importBackupFile(this)">
+        <textarea id="bkPaste" rows="3" placeholder="…или вставь сюда скопированный текст" aria-label="Текст копии"></textarea>
+        <button class="b" style="align-self:flex-start" onclick="importBackupPaste()">Загрузить из текста</button>
+      </div>
+    </details>
+  </section>`;
+}
+
+function initPhone(){
+  syncChrome();
+  // Новый день по часам телефона: обновить экран после полуночи
+  let lastDay = dayKey();
+  const dayCheck = () => { const k = dayKey(); if (k !== lastDay) { lastDay = k; render(); } };
+  setInterval(dayCheck, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { dayCheck(); if (stepsAuto) stepsSync(false); } });
+  if (TRK) { geoWatch(true); trkTimer(true); trkLive(); }
+  if (NATIVE && stepsAuto) { stepsSync(false); setInterval(() => { if (!document.hidden) stepsSync(false); }, 300000); }
+  // Офлайн-кэш для версии в браузере (GitHub Pages)
+  if (!NATIVE && 'serviceWorker' in navigator && /^https:$/.test(location.protocol) && /github\.io$|^localhost$/.test(location.hostname)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  if (!NATIVE) return;
+  document.documentElement.classList.add('native');
+  // Кнопка «Назад» на Android: закрыть настройки, потом вернуться на «План», потом свернуть
+  if (PLUG.App) PLUG.App.addListener('backButton', () => {
+    const how = document.querySelector('details.how[open]');
+    if (tab === 'settings' || tab === 'coach') return closeSettings();
+    if (how) { how.open = false; return; }
+    if (tab !== 'plan') return go('plan');
+    PLUG.App.minimizeApp();
+  });
+}
 
 /* ---------- start ---------- */
 loadLocal();
 if (!S.changes.length) { S.changes.push({ts: Date.now(), text:'Старт: 180 см, 56 кг, цель — набор массы до 68 кг, зал пн/ср/пт'}); }
 render();
 initCloud();
+initPhone();
 </script>
 </body></html>

@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.paradox141.moetelo",
+  "appName": "Моё тело",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#eef6f1"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_rest",
+      "iconColor": "#2f7d62"
+    }
+  }
+}

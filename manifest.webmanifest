@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Моё тело",
+  "short_name": "Моё тело",
+  "description": "Еда, вода, кардио и тренировки в зале по готовым программам",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef6f1",
+  "theme_color": "#eef6f1",
+  "categories": ["health", "fitness", "lifestyle"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "docs/screens/plan.png", "type": "image/png", "form_factor": "narrow", "label": "План на день"},
+    {"src": "docs/screens/workout.png", "type": "image/png", "form_factor": "narrow", "label": "Тренировка"}
+  ]
+}
