@@ -1,5 +1,5 @@
 // Офлайн-работа «Моё тело» в браузере. Меняй VERSION при каждом выпуске.
-const VERSION = 'moe-telo-1.19';
+const VERSION = 'moe-telo-1.20';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 const FONTS = 'moe-telo-fonts';
 

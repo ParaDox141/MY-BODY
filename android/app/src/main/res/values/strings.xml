@@ -4,4 +4,5 @@
     <string name="title_activity_main">Моё тело</string>
     <string name="package_name">io.github.paradox141.moetelo</string>
     <string name="custom_url_scheme">io.github.paradox141.moetelo</string>
+    <string name="health_connect_privacy_policy_url">https://paradox141.github.io/MY-BODY/privacy.html</string>
 </resources>

@@ -1,12 +1,13 @@
 {
   "name": "moe-telo",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "private": true,
   "description": "Моё тело: трекер для зала и здоровья. Веб-версия и Android-приложение (Capacitor).",
   "scripts": {
     "build": "node scripts/build-www.mjs",
     "sync": "node scripts/build-www.mjs && cap sync android",
-    "icons": "node scripts/make-icons.mjs && capacitor-assets generate --android --assetPath assets"
+    "icons": "node scripts/make-icons.mjs && capacitor-assets generate --android --assetPath assets",
+    "sdk": "esbuild scripts/sdk-entry.mjs --bundle --format=esm --platform=browser --minify --target=es2020 --outfile=vendor/anthropic-sdk.mjs"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",
@@ -15,11 +16,16 @@
     "@capacitor/core": "^8.3.0",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/local-notifications": "^8.3.1",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/share": "^8.0.3",
+    "@capgo/background-geolocation": "^8.6.5",
+    "@capgo/capacitor-health": "^8.14.1",
+    "leaflet": "^1.9.4"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.3.0",
+    "esbuild": "^0.28.2",
     "sharp": "^0.35.0"
   }
 }
