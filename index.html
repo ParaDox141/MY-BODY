@@ -342,6 +342,7 @@ button.b.glow{animation:glow 2.4s ease-in-out infinite}
 .trkmap,.rmap{height:240px;border-radius:14px;overflow:hidden;isolation:isolate;background:var(--surface-2);border:1px solid var(--line);position:relative}
 .rmap{height:220px;margin-top:8px}
 .trkmap > svg,.rmap > svg{width:100%;height:100%;display:block}
+.trkmap.dark .mtiles,.rmap.dark .mtiles{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
 .leaflet-container{font:inherit;background:var(--surface-2)}
 .gpsnote{display:flex;align-items:center;gap:6px}
 .gpsnote i{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
@@ -398,6 +399,7 @@ button.b.big{min-height:56px;font-size:calc(18px * var(--k));width:100%}
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Almaty'; } catch(e){ return 'Asia/Almaty'; } })();
 const APP_VERSIONS = [
   {v:'1.21', date:'2026-12-01', items:[
+    'Карта маршрута снова видна: улицы, районы и подписи без всяких ключей. Синяя точка показывает, где ты сейчас, ещё до старта движения',
     'Верхняя панель стала тоньше и прячется, когда листаешь вниз. Тема меняется в настройках',
     'В настройках «Мои данные» теперь первыми, резервная копия в самом низу',
     'Поле заметки больше не вылезает за край, кнопка «Велосипед» помещается целиком',
@@ -1672,7 +1674,7 @@ function decPath(str){ const pts = []; let i = 0, a = 0, o = 0; const dec = () =
   while (i < (str || '').length) { a += dec(); o += dec(); pts.push([a / 1e5, o / 1e5]); } return pts; }
 function trackPoint(lat, lon, acc, t){
   if (!TRK) return;
-  gpsAcc = acc || 0;
+  gpsAcc = acc || 0; showHere(lat, lon, acc);
   if (TRK.pauseAt || !(acc < 35)) { trkLive(); return; }
   const p = [lat, lon, t || Date.now()], last = TRK.pts[TRK.pts.length - 1];
   if (last) {
@@ -1681,6 +1683,15 @@ function trackPoint(lat, lon, acc, t){
     TRK.km += d / 1000;
   }
   TRK.pts.push(p); saveTrk(); trkLive(true);
+}
+// Где ты сейчас: точка и круг точности на карте, даже если сигнал слабый для записи маршрута
+function showHere(lat, lon, acc){
+  if (!TRK) return; TRK.here = [lat, lon]; TRK.hereAcc = Math.min(acc || 0, 500);
+  const el = document.getElementById('trkMap'); if (!el || !el._map) return;
+  if (!el._map.hasLayer(el._dot)) { el._acc.addTo(el._map); el._dot.addTo(el._map); }
+  el._dot.setLatLng(TRK.here); el._acc.setLatLng(TRK.here).setRadius(TRK.hereAcc);
+  if (!el._centered) { el._map.setView(TRK.here, 16); el._centered = true; }
+  else if (!TRK.pts.length) el._map.panTo(TRK.here, {animate:true});
 }
 function trackErr(e){ const m = String(e && (e.message || e.code) || e); if (/denied|permission|1$/i.test(m)) toast('Нет доступа к геопозиции. Разреши его в настройках телефона'); }
 async function geoWatch(on){
@@ -1696,10 +1707,19 @@ async function geoWatch(on){
     geoId = navigator.geolocation.watchPosition(p => trackPoint(p.coords.latitude, p.coords.longitude, p.coords.accuracy, p.timestamp), trackErr, {enableHighAccuracy:true, maximumAge:0, timeout:60000});
   } catch(e){ trackErr(e); }
 }
+// Быстро показать, где ты, по сети или последней известной точке, пока GPS ищет спутники
+function quickFix(){
+  const G = NATIVE && PLUG.Geolocation;
+  const ok = (lat, lon, acc) => { if (TRK && !TRK.pts.length) { if (!gpsAcc) gpsAcc = acc || 0; showHere(lat, lon, acc); trkLive(); } };
+  try {
+    if (G) G.getCurrentPosition({enableHighAccuracy:false, maximumAge:600000, timeout:15000}).then(p => ok(p.coords.latitude, p.coords.longitude, p.coords.accuracy)).catch(() => {});
+    else if ('geolocation' in navigator) navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude, p.coords.longitude, p.coords.accuracy), () => {}, {enableHighAccuracy:false, maximumAge:600000, timeout:15000});
+  } catch(e){}
+}
 function trkTimer(on){ clearInterval(trkTick); trkTick = on ? setInterval(() => trkLive(), 1000) : null; }
 window.trackStart = type => {
   TRK = {type, t0: Date.now(), pts: [], km: 0, pausedMs: 0, pauseAt: 0}; saveTrk(true);
-  geoWatch(true); trkTimer(true); if (!NATIVE) keepAwake(true);
+  geoWatch(true); trkTimer(true); if (!NATIVE) keepAwake(true); quickFix();
   try { navigator.vibrate && navigator.vibrate(30); } catch(e){}
   render();
 };
@@ -1732,7 +1752,7 @@ function trkLive(moved){
   if (g) { g.classList.toggle('ok', gpsAcc > 0 && gpsAcc < 35); g.lastElementChild.textContent = !gpsAcc ? 'Ищу спутники…' : gpsAcc < 35 ? `GPS точность ±${Math.round(gpsAcc)} м` : `Слабый сигнал GPS (±${Math.round(gpsAcc)} м), выйди на открытое место`; }
   if (moved) drawRoute(document.getElementById('trkMap'), TRK.pts, true);
 }
-// Карта: Leaflet с подложкой CARTO (OpenStreetMap). Без интернета рисуем линию маршрута без подложки.
+// Карта: Leaflet с подложкой Esri (запасная OpenStreetMap), ключ не нужен. Без интернета рисуем линию маршрута без подложки.
 function loadLeaflet(){
   if (window.L) return Promise.resolve(window.L);
   return loadLeaflet.p = loadLeaflet.p || new Promise((res, rej) => {
@@ -1765,14 +1785,21 @@ function drawRoute(el, pts, live){
     el.innerHTML = '';
     const dark = effTheme() === 'dark', acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f7d62';
     const map = L.map(el, {zoomControl:false, attributionControl:true});
-    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {maxZoom:19, subdomains:'abcd', attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+    map.attributionControl.setPrefix(false);
+    // Подложка без ключа: Esri World Street Map (улицы, районы, подписи), а если её тайлы не грузятся, OpenStreetMap
+    let tl = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'© Esri, OpenStreetMap', className:'mtiles'}).addTo(map), bad = 0;
+    tl.on('tileerror', () => { if (++bad !== 3) return; map.removeLayer(tl);
+      tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'mtiles'}).addTo(map); });
+    el.classList.toggle('dark', dark);
     el._map = map; el._line = L.polyline(ll, {color:acc, weight:5, opacity:.9}).addTo(map); el._has = !!ll.length;
     const cur = ll[ll.length - 1] || null;
-    el._dot = L.circleMarker(cur || [0, 0], {radius:7, color:'#fff', weight:2, fillColor:'#e0483e', fillOpacity:1}).addTo(map);
+    const here = cur || (live && TRK && TRK.here) || null;
+    el._acc = L.circle(here || [0, 0], {radius: (live && TRK && TRK.hereAcc) || 0, color:'#3b82f6', weight:1, fillColor:'#3b82f6', fillOpacity:.15, interactive:false});
+    el._dot = L.circleMarker(here || [0, 0], {radius:8, color:'#fff', weight:3, fillColor:live ? '#2f6fe4' : '#e0483e', fillOpacity:1});
+    if (here) { el._acc.addTo(map); el._dot.addTo(map); }
     if (ll.length > 1 && !live) map.fitBounds(el._line.getBounds(), {padding:[18, 18]});
-    else if (cur) map.setView(cur, 16);
-    else { map.setView([43.24, 76.89], 3); }
+    else if (here) { map.setView(here, 16); el._centered = true; }
+    else { map.setView([48, 68], 3); }
     if (ll[0] && !live) L.circleMarker(ll[0], {radius:6, color:'#fff', weight:2, fillColor:acc, fillOpacity:1}).addTo(map);
   }).catch(() => {});
 }
@@ -1794,7 +1821,7 @@ function trackCard(){
     <button class="b ghost" style="align-self:center" onclick="trackDiscard()">Сбросить без сохранения</button>
   </section>`;
 }
-function bindTrack(){ if (!TRK) return; trkLive(); drawRoute(document.getElementById('trkMap'), TRK.pts, true); }
+function bindTrack(){ if (!TRK) return; trkLive(); drawRoute(document.getElementById('trkMap'), TRK.pts, true); if (!TRK.here) quickFix(); }
 
 /* ---------- Помощник (Claude) ---------- */
 // Помощник пока выключен: платный ключ не подошёл, ждёт бесплатного варианта. Включить: AI_ON = true
