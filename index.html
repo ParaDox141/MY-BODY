@@ -64,7 +64,9 @@ nav.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4p
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row > *{min-width:0}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:calc(13px * var(--k));color:var(--muted);font-weight:500}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;width:100%}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;width:100%;max-width:100%}
+textarea{resize:vertical;min-height:72px;max-height:50vh}
+html,body{overflow-x:clip}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input[type="checkbox"]{width:20px;height:20px;accent-color:var(--good);flex:none}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -105,7 +107,9 @@ nav.tabs .ico{display:none}
   body{font-size:calc(16px * var(--k))}
   .wrap{padding-block:0 calc(150px + env(safe-area-inset-bottom,0px))}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-  header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:12px 10px;margin:0 0 4px}
+  header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:8px 6px;margin:0 0 4px;transition:transform .25s ease}
+  header.top.away{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 4px))}
+  header.top .gear{width:36px;height:36px}
   h1{font-size:calc(19px * var(--k))}
   .sync{font-size:calc(11.5px * var(--k));max-width:55%;text-align:right}
   nav.tabs{gap:0;padding-top:4px}
@@ -240,7 +244,7 @@ nav.tabs .ico *{transition:stroke-width .2s}
 /* Железо: квадратные концы, активная вкладка подчёркнута жёлтой планкой, полоски «осторожно» */
 :root[data-skin="iron"]{--pill:6px}
 :root[data-skin="iron"] nav.tabs .ico{stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter;border-radius:2px}
-:root[data-skin="iron"] nav.tabs button[aria-selected="true"] .ico{background:none;box-shadow:inset 0 -3px 0 var(--accent);border-radius:0}
+:root[data-skin="iron"] nav.tabs button[aria-selected="true"] .ico{background:none;box-shadow:none;border-radius:0}
 :root[data-skin="iron"] .bar,:root[data-skin="iron"] .bar > i{border-radius:0}
 :root[data-skin="iron"] .bar > i{background-image:repeating-linear-gradient(135deg,transparent 0 8px,var(--bg) 8px 12px)}
 :root[data-skin="iron"] .card{border-color:var(--line)}
@@ -358,6 +362,8 @@ button.b.big{min-height:56px;font-size:calc(18px * var(--k));width:100%}
 .ask textarea{flex:1;min-height:48px;max-height:160px;resize:none}
 .ask button{flex:none;height:48px}
 .howask{margin-top:6px}
+.trktypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trktypes .b{min-width:0;padding-inline:4px!important;font-size:calc(14px * var(--k))!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:620px){.ask{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
 @media (min-width:621px){.ask{bottom:0}}
 </style>
@@ -369,7 +375,6 @@ button.b.big{min-height:56px;font-size:calc(18px * var(--k));width:100%}
       <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">На устройстве</span></div>
       <button class="trkpill" id="trkPill" hidden onclick="go('cardio')" aria-label="Идёт запись маршрута, открыть"></button>
       <button class="gear" id="coachBtn" hidden aria-label="Помощник" onclick="tab === 'coach' ? closeSettings() : openCoach()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
-      <button class="gear" id="themeBtn" aria-label="Сменить тему"><svg id="themeIco" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button>
       <button class="gear" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </header>
@@ -392,6 +397,12 @@ button.b.big{min-height:56px;font-size:calc(18px * var(--k));width:100%}
 // Часовой пояс телефона (дни и время считаются по нему)
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Almaty'; } catch(e){ return 'Asia/Almaty'; } })();
 const APP_VERSIONS = [
+  {v:'1.21', date:'2026-12-01', items:[
+    'Верхняя панель стала тоньше и прячется, когда листаешь вниз. Тема меняется в настройках',
+    'В настройках «Мои данные» теперь первыми, резервная копия в самом низу',
+    'Поле заметки больше не вылезает за край, кнопка «Велосипед» помещается целиком',
+    'В оформлении «Железо» убрана жёлтая полоска под вкладкой'
+  ]},
   {v:'1.20', date:'2026-12-01', items:[
     'Ходьба, бег и велосипед с GPS: километры, время, темп и маршрут на карте. В приложении запись идёт и с выключенным экраном',
     'В приложении для Android шаги считаются сами через Health Connect',
@@ -799,7 +810,7 @@ function applyTheme(){
 }
 function setTheme(pref){ themePref = pref; try { localStorage.setItem('body-app-theme', pref); } catch(e){} applyTheme(); if (tab === 'settings') render(); }
 window.setTheme = setTheme; window.setFont = setFont; window.setSkin = setSkin;
-document.getElementById('themeBtn').onclick = () => { setTheme(effTheme() === 'dark' ? 'light' : 'dark'); toast(effTheme() === 'dark' ? 'Тёмная тема' : 'Светлая тема'); };
+const themeBtnEl = document.getElementById('themeBtn'); if (themeBtnEl) themeBtnEl.onclick = () => { setTheme(effTheme() === 'dark' ? 'light' : 'dark'); toast(effTheme() === 'dark' ? 'Тёмная тема' : 'Светлая тема'); };
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch(e){}
 applyTheme();
 
@@ -1561,19 +1572,6 @@ function vSettings(){
   const ch = [...S.changes].reverse().slice(0, 300);
   return `<div class="stack">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Настройки</h2><button class="b" onclick="closeSettings()">← Назад</button></div>
-${backupCard()}
-  <section class="card"><h2>Тема</h2>
-    <div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button role="radio" aria-checked="${themePref === k}" onclick="setTheme('${k}')">${n}</button>`).join('')}</div>
-    <div class="small muted">Быстро переключить можно кнопкой с луной или солнцем вверху.</div>
-  </section>
-  <section class="card"><h2>Оформление</h2>
-    <div class="skins" role="radiogroup" aria-label="Оформление">${SKINS.map(skinCard).join('')}</div>
-    <div class="small muted">У каждого оформления есть светлый и тёмный вид, он берётся из пункта «Тема» выше. Шрифт выбирается отдельно.</div>
-  </section>
-  <section class="card"><h2>Шрифт</h2>
-    <div class="fonts" role="radiogroup" aria-label="Шрифт">${FONTS.map(([k, n, fam]) => `<button role="radio" aria-checked="${fontPref === k}" onclick="setFont('${k}')"><span class="smp" style="font-family:'${fam}',system-ui">Аа 2,5 л</span><span class="nm">${n}</span></button>`).join('')}</div>
-    <div class="small muted">Выбор запоминается на этом устройстве.</div>
-  </section>
   <section class="card">
     <h2>Мои данные</h2>
     <div class="form">
@@ -1588,6 +1586,17 @@ ${backupCard()}
     <div class="f small muted">Дни тренировок</div>
     <div class="row" id="pDays">${[1,2,3,4,5,6,0].map(d => `<label class="row small" style="gap:4px"><input type="checkbox" value="${d}"${p.trainDays.includes(d)?' checked':''}>${DOW_RU[d]}</label>`).join('')}</div>
     <div><button class="b primary" onclick="saveProfile()">Сохранить и пересчитать</button></div>
+  </section>
+  <section class="card"><h2>Тема</h2>
+    <div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button role="radio" aria-checked="${themePref === k}" onclick="setTheme('${k}')">${n}</button>`).join('')}</div>
+      </section>
+  <section class="card"><h2>Оформление</h2>
+    <div class="skins" role="radiogroup" aria-label="Оформление">${SKINS.map(skinCard).join('')}</div>
+    <div class="small muted">У каждого оформления есть светлый и тёмный вид, он берётся из пункта «Тема» выше. Шрифт выбирается отдельно.</div>
+  </section>
+  <section class="card"><h2>Шрифт</h2>
+    <div class="fonts" role="radiogroup" aria-label="Шрифт">${FONTS.map(([k, n, fam]) => `<button role="radio" aria-checked="${fontPref === k}" onclick="setFont('${k}')"><span class="smp" style="font-family:'${fam}',system-ui">Аа 2,5 л</span><span class="nm">${n}</span></button>`).join('')}</div>
+    <div class="small muted">Выбор запоминается на этом устройстве.</div>
   </section>
 
   <details class="card"><summary>Как это считается</summary>
@@ -1607,11 +1616,18 @@ ${backupCard()}
   </details>
   <details class="card"><summary>Версии программы</summary>
     ${APP_VERSIONS.map(v => `<div><h3>Версия ${esc(v.v)} · ${esc(fmtDay(v.date))}</h3><ul class="small" style="margin:0;padding-left:18px">${v.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
-  </details></div>`;
+  </details>
+${backupCard()}</div>`;
 }
 window.openSettings = () => { if (tab !== 'settings') prevTab = tab; tab = 'settings'; render(); window.scrollTo({top:0}); };
 window.closeSettings = () => { tab = prevTab === 'settings' ? 'plan' : prevTab; render(); window.scrollTo({top:0}); };
 $('#gear').onclick = () => tab === 'settings' ? closeSettings() : openSettings();
+// Верхняя панель прячется, когда листаешь вниз, и возвращается, когда листаешь вверх
+(() => { const hd = document.querySelector('header.top'); let y0 = window.scrollY, acc = 0;
+  window.addEventListener('scroll', () => { const y = window.scrollY, d = y - y0; y0 = y;
+    if (y < 60) { acc = 0; hd.classList.remove('away'); return; }
+    acc = (d > 0) === (acc > 0) ? acc + d : d;
+    if (acc > 24) hd.classList.add('away'); else if (acc < -24) hd.classList.remove('away'); }, {passive:true}); })();
 
 /* ---------- Шаги из телефона (Health Connect, только в приложении) ---------- */
 let stepsAuto = false, stepsInfo = '';
@@ -1768,7 +1784,7 @@ window.showRoute = id => {
 function trackCard(){
   if (!TRK) return `<section class="card"><h2>Записать с GPS</h2>
     <div class="small muted">Телефон сам посчитает километры, время и темп и нарисует маршрут на карте.${NATIVE ? ' Запись идёт и с выключенным экраном.' : ' В браузере держи экран включённым, иначе запись прервётся. В приложении для Android запись идёт и с выключенным экраном.'}</div>
-    <div class="row" style="gap:8px">${Object.entries(CTYPES).map(([id, t]) => `<button class="b${id === 'run' ? ' primary' : ''}" style="flex:1" onclick="trackStart('${id}')">${t.n}</button>`).join('')}</div>
+    <div class="trktypes">${Object.entries(CTYPES).map(([id, t]) => `<button class="b${id === 'run' ? ' primary' : ''}" onclick="trackStart('${id}')">${t.n}</button>`).join('')}</div>
   </section>`;
   const bike = TRK.type === 'bike';
   return `<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(CTYPES[TRK.type].n)}${TRK.pauseAt ? ' · пауза' : ''}</h2><span class="small gpsnote" id="tGps"><i></i><span>Ищу спутники…</span></span></div>
