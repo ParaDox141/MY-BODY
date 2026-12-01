@@ -1947,7 +1947,8 @@ const isStandalone = () => { try { return matchMedia('(display-mode: standalone)
 function backupCard(){
   const phone = NATIVE || isStandalone() ? '' : `<section class="card"><h2>На телефон</h2>
     <div class="small muted">Программу можно поставить на главный экран как приложение. Тогда она открывается без браузера и работает без интернета.</div>
-    ${installEvt ? `<button class="b primary" style="align-self:flex-start" onclick="installApp()">Установить на телефон</button>`
+    ${!/github\.io$|^localhost$/.test(location.hostname) ? `<div class="small">Открой в Chrome на телефоне <b>paradox141.github.io/MY-BODY</b> и нажми там «Установить на телефон». Или поставь приложение для Android (APK).</div>`
+      : installEvt ? `<button class="b primary" style="align-self:flex-start" onclick="installApp()">Установить на телефон</button>`
       : `<div class="small">В Chrome на Android: меню <b>⋮</b> → <b>«Добавить на главный экран»</b> или <b>«Установить приложение»</b>. На iPhone в Safari: <b>Поделиться</b> → <b>«На экран Домой»</b>.</div>`}
   </section>`;
   return phone + `<section class="card"><h2>Резервная копия</h2>
